@@ -1,0 +1,28 @@
+data class RsvpRecord(
+    val id: String,
+    val fullName: String,
+    val email: String,
+    val guestCount: Int,
+    val additionalGuestNames: List<String>,
+    val attending: Boolean,
+    val dietaryNotes: String,
+    val message: String,
+    val submittedAt: String
+)
+
+data class RsvpSummary(
+    val totalResponses: Int,
+    val attendingParties: Int,
+    val declinedParties: Int,
+    val totalAttendingGuests: Int,
+    val totalDeclinedGuests: Int,
+    val dietaryNotesCount: Int
+)
+
+data class GuestRosterEntry(
+    val guestName: String,
+    val partyHost: String,
+    val email: String,
+    val isPrimary: Boolean,
+    val dietaryNotes: String
+)

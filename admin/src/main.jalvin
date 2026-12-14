@@ -1,0 +1,234 @@
+import @jalvin/runtime.collectAsState
+import @jalvin/runtime.listOf
+import @jalvin/runtime.remember
+import @jalvin/ui.Box
+import @jalvin/ui.Column
+import @jalvin/ui.Modifier
+import @jalvin/ui.Scaffold
+import @jalvin/ui.Text
+import @jalvin/ui.TextStyle
+import admin.src.components.AdminHeader.AdminHeader
+import admin.src.components.ConnectionPanel.ConnectionPanel
+import admin.src.components.FilterToolbar.FilterToolbar
+import admin.src.components.GuestRosterView.GuestRosterView
+import admin.src.components.RsvpListView.RsvpListView
+import admin.src.components.StatsSummaryBar.StatsSummaryBar
+import admin.src.models.RsvpRecord.GuestRosterEntry
+import admin.src.models.RsvpRecord.RsvpRecord
+import admin.src.models.RsvpRecord.RsvpSummary
+import admin.src.viewmodels.RsvpAdminViewModel.RsvpAdminViewModel
+import admin.src.viewmodels.RsvpAdminViewModel.buildAttendingRoster
+import admin.src.viewmodels.RsvpAdminViewModel.computeRsvpSummary
+import admin.src.viewmodels.RsvpAdminViewModel.filterAndSortRsvps
+import admin.src.viewmodels.RsvpAdminViewModel.filterDietaryRecords
+
+val adminViewModel = RsvpAdminViewModel()
+
+fun injectAdminStyles() {
+    try {
+        val doc: Any = document
+        val existing: Any = doc.getElementById("wedding-admin-styles")
+        if (existing == null) {
+            val styleEl: Any = doc.createElement("style")
+            styleEl.id = "wedding-admin-styles"
+            styleEl.textContent = """
+                @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+                html, body {
+                    background-color: #faf6f0 !important;
+                    color: #2e231c;
+                    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    -webkit-font-smoothing: antialiased;
+                    -moz-osx-font-smoothing: grayscale;
+                    line-height: 1.6;
+                }
+
+                input {
+                    font-family: 'Montserrat', -apple-system, sans-serif !important;
+                    background-color: #fdfaf6 !important;
+                    border: 1px solid #ebd9c8 !important;
+                    border-radius: 10px !important;
+                    color: #2e231c !important;
+                    padding: 10px 14px !important;
+                    font-size: 13px !important;
+                }
+
+                input:focus {
+                    outline: none !important;
+                    border-color: #a8845e !important;
+                    background-color: #ffffff !important;
+                    box-shadow: 0 0 0 3px rgba(168, 132, 94, 0.15) !important;
+                }
+
+                label {
+                    font-family: 'Montserrat', sans-serif !important;
+                    font-size: 10px !important;
+                    letter-spacing: 0.14em !important;
+                    text-transform: uppercase !important;
+                    color: #8b725d !important;
+                    margin-bottom: 6px !important;
+                    display: block !important;
+                }
+
+                button {
+                    font-family: 'Montserrat', sans-serif !important;
+                    transition: all 0.2s ease !important;
+                }
+            """
+            doc.head.appendChild(styleEl)
+        }
+    } catch (e: Error) {}
+}
+
+component fun BannerBox(text: String, isError: Boolean) {
+    val bg: String = if (isError) "#faeeee" else "#f6efe5"
+    val border: String = if (isError) "1px solid #e3bebe" else "1px solid #e3d2bf"
+    val color: String = if (isError) "#8c2b2b" else "#5c4a3c"
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("12px 16px")
+            .background(bg)
+            .border(border)
+            .borderRadius(12)
+    ) {
+        Text(
+            text = text,
+            style = TextStyle.bodySmall,
+            color = color,
+            modifier = Modifier.Default
+                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                .fontSize(13)
+                .lineHeight("1.5")
+        )
+    }
+}
+
+component fun RsvpAdminApp() {
+    injectAdminStyles()
+
+    remember({
+        adminViewModel.loadInitialIfNeeded()
+        true
+    }, listOf("init"))
+
+    val firebaseUrl: String = collectAsState(adminViewModel.firebaseUrl)
+    val authToken: String = collectAsState(adminViewModel.authToken)
+    val showSettings: Boolean = collectAsState(adminViewModel.showSettings)
+    val records: List<RsvpRecord> = collectAsState(adminViewModel.records)
+    val isLoading: Boolean = collectAsState(adminViewModel.isLoading)
+    val errorMessage: String = collectAsState(adminViewModel.errorMessage)
+    val statusMessage: String = collectAsState(adminViewModel.statusMessage)
+    val lastUpdated: String = collectAsState(adminViewModel.lastUpdated)
+    val isDemoMode: Boolean = collectAsState(adminViewModel.isDemoMode)
+    val activeTab: String = collectAsState(adminViewModel.activeTab)
+    val searchQuery: String = collectAsState(adminViewModel.searchQuery)
+    val filterMode: String = collectAsState(adminViewModel.filterMode)
+    val sortMode: String = collectAsState(adminViewModel.sortMode)
+    val confirmDeleteId: String = collectAsState(adminViewModel.confirmDeleteId)
+    val deletingId: String = collectAsState(adminViewModel.deletingId)
+
+    val summary: RsvpSummary = computeRsvpSummary(records)
+    val visibleRecords: List<RsvpRecord> = filterAndSortRsvps(records, searchQuery, filterMode, sortMode)
+    val roster: List<GuestRosterEntry> = buildAttendingRoster(records)
+    val dietaryRecords: List<RsvpRecord> = filterDietaryRecords(records)
+
+    val hasError: Boolean = errorMessage.length > 0
+    val hasStatus: Boolean = statusMessage.length > 0 && !hasError
+    val isResponsesTab: Boolean = activeTab == "responses"
+    val isRosterTab: Boolean = activeTab == "roster"
+
+    return Scaffold(
+        modifier = Modifier.fillMaxSize().background("#faf6f0"),
+        topBar = AdminHeader(
+            isLoading = isLoading,
+            isDemoMode = isDemoMode,
+            lastUpdated = lastUpdated,
+            showSettings = showSettings,
+            hasRecords = visibleRecords.length > 0,
+            onRefresh = { adminViewModel.loadRsvps() },
+            onExportCsv = { adminViewModel.exportCurrentCsv() },
+            onLoadDemo = { adminViewModel.loadDemoData() },
+            onToggleSettings = { adminViewModel.toggleSettings() }
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding("24px 20px 56px 20px")
+                .background("#faf6f0")
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .maxWidth(1060)
+                    .margin("0 auto"),
+                spacing = 20
+            ) {
+                if (showSettings) {
+                    ConnectionPanel(
+                        firebaseUrl = firebaseUrl,
+                        authToken = authToken,
+                        isLoading = isLoading,
+                        onFirebaseUrlChange = { v -> adminViewModel.updateFirebaseUrl(v) },
+                        onAuthTokenChange = { v -> adminViewModel.updateAuthToken(v) },
+                        onSaveAndRefresh = { adminViewModel.saveSettingsAndRefresh() },
+                        onLoadDemo = { adminViewModel.loadDemoData() },
+                        onResetDefaults = { adminViewModel.resetSettingsToDefaults() },
+                        onClose = { adminViewModel.toggleSettings() }
+                    )
+                }
+
+                if (hasError) {
+                    BannerBox(text = errorMessage, isError = true)
+                }
+
+                if (hasStatus) {
+                    BannerBox(text = statusMessage, isError = false)
+                }
+
+                StatsSummaryBar(summary = summary)
+
+                FilterToolbar(
+                    activeTab = activeTab,
+                    searchQuery = searchQuery,
+                    filterMode = filterMode,
+                    sortMode = sortMode,
+                    visibleCount = visibleRecords.length,
+                    totalCount = records.length,
+                    attendingHeadcount = summary.totalAttendingGuests,
+                    onTabChange = { tab -> adminViewModel.updateActiveTab(tab) },
+                    onSearchChange = { q -> adminViewModel.updateSearchQuery(q) },
+                    onFilterChange = { mode -> adminViewModel.updateFilterMode(mode) },
+                    onSortChange = { mode -> adminViewModel.updateSortMode(mode) }
+                )
+
+                if (isResponsesTab) {
+                    RsvpListView(
+                        visibleRecords = visibleRecords,
+                        totalRecordCount = records.length,
+                        confirmDeleteId = confirmDeleteId,
+                        deletingId = deletingId,
+                        onRequestDelete = { id -> adminViewModel.requestDelete(id) },
+                        onConfirmDelete = { id -> adminViewModel.confirmDelete(id) },
+                        onCancelDelete = { adminViewModel.cancelDelete() },
+                        onOpenSettings = { adminViewModel.toggleSettings() },
+                        onLoadDemo = { adminViewModel.loadDemoData() },
+                        onClearFilters = {
+                            adminViewModel.updateSearchQuery("")
+                            adminViewModel.updateFilterMode("all")
+                        }
+                    )
+                }
+
+                if (isRosterTab) {
+                    GuestRosterView(
+                        roster = roster,
+                        dietaryRecords = dietaryRecords
+                    )
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,335 @@
+import @jalvin/runtime.MutableStateFlow
+import @jalvin/runtime.ViewModel
+import @jalvin/runtime.listOf
+import admin.src.models.RsvpRecord.GuestRosterEntry
+import admin.src.models.RsvpRecord.RsvpRecord
+import admin.src.models.RsvpRecord.RsvpSummary
+import admin.src.services.RsvpAdminService.STORAGE_KEY_TOKEN
+import admin.src.services.RsvpAdminService.STORAGE_KEY_URL
+import admin.src.services.RsvpAdminService.clearStoredSettings
+import admin.src.services.RsvpAdminService.deleteRsvpRecord
+import admin.src.services.RsvpAdminService.exportRsvpsToCsv
+import admin.src.services.RsvpAdminService.fetchRsvps
+import admin.src.services.RsvpAdminService.isFirebaseUrlConfigured
+import admin.src.services.RsvpAdminService.resolveDefaultAuthToken
+import admin.src.services.RsvpAdminService.resolveDefaultFirebaseUrl
+import admin.src.services.RsvpAdminService.sampleRsvpRecords
+import admin.src.services.RsvpAdminService.writeStorageValue
+
+fun computeRsvpSummary(records: List<RsvpRecord>): RsvpSummary {
+    var attendingParties: Int = 0
+    var declinedParties: Int = 0
+    var totalAttendingGuests: Int = 0
+    var totalDeclinedGuests: Int = 0
+    var dietaryNotesCount: Int = 0
+
+    for (r in records) {
+        if (r.attending) {
+            attendingParties = attendingParties + 1
+            totalAttendingGuests = totalAttendingGuests + r.guestCount
+        } else {
+            declinedParties = declinedParties + 1
+            totalDeclinedGuests = totalDeclinedGuests + r.guestCount
+        }
+        if (r.dietaryNotes.trim().length > 0) {
+            dietaryNotesCount = dietaryNotesCount + 1
+        }
+    }
+
+    return RsvpSummary(
+        totalResponses = records.length,
+        attendingParties = attendingParties,
+        declinedParties = declinedParties,
+        totalAttendingGuests = totalAttendingGuests,
+        totalDeclinedGuests = totalDeclinedGuests,
+        dietaryNotesCount = dietaryNotesCount
+    )
+}
+
+fun matchesSearchQuery(record: RsvpRecord, rawQuery: String): Boolean {
+    val q: String = rawQuery.trim().toLowerCase()
+    if (q.length == 0) {
+        return true
+    }
+    if (record.fullName.toLowerCase().includes(q)) {
+        return true
+    }
+    if (record.email.toLowerCase().includes(q)) {
+        return true
+    }
+    if (record.dietaryNotes.toLowerCase().includes(q)) {
+        return true
+    }
+    if (record.message.toLowerCase().includes(q)) {
+        return true
+    }
+    for (guest in record.additionalGuestNames) {
+        if (guest.toLowerCase().includes(q)) {
+            return true
+        }
+    }
+    return false
+}
+
+fun compareRsvpRecords(a: RsvpRecord, b: RsvpRecord, sortMode: String): Int {
+    if (sortMode == "oldest") {
+        return a.submittedAt.localeCompare(b.submittedAt)
+    }
+    if (sortMode == "name") {
+        return a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase())
+    }
+    if (sortMode == "partySize") {
+        return b.guestCount - a.guestCount
+    }
+    return b.submittedAt.localeCompare(a.submittedAt)
+}
+
+fun filterAndSortRsvps(
+    records: List<RsvpRecord>,
+    searchQuery: String,
+    filterMode: String,
+    sortMode: String
+): List<RsvpRecord> {
+    var filtered: List<RsvpRecord> = listOf()
+    for (r in records) {
+        var keep: Boolean = true
+        if (filterMode == "attending" && !r.attending) {
+            keep = false
+        }
+        if (filterMode == "declined" && r.attending) {
+            keep = false
+        }
+        if (filterMode == "dietary" && r.dietaryNotes.trim().length == 0) {
+            keep = false
+        }
+        if (keep && matchesSearchQuery(r, searchQuery)) {
+            filtered = filtered.concat(listOf(r))
+        }
+    }
+
+    val copy: List<RsvpRecord> = filtered.slice(0)
+    copy.sort { a, b -> compareRsvpRecords(a, b, sortMode) }
+    return copy
+}
+
+fun buildAttendingRoster(records: List<RsvpRecord>): List<GuestRosterEntry> {
+    var roster: List<GuestRosterEntry> = listOf()
+    for (r in records) {
+        if (r.attending) {
+            roster = roster.concat(
+                listOf(
+                    GuestRosterEntry(
+                        guestName = r.fullName,
+                        partyHost = r.fullName,
+                        email = r.email,
+                        isPrimary = true,
+                        dietaryNotes = r.dietaryNotes
+                    )
+                )
+            )
+            for (extra in r.additionalGuestNames) {
+                roster = roster.concat(
+                    listOf(
+                        GuestRosterEntry(
+                            guestName = extra,
+                            partyHost = r.fullName,
+                            email = r.email,
+                            isPrimary = false,
+                            dietaryNotes = r.dietaryNotes
+                        )
+                    )
+                )
+            }
+        }
+    }
+
+    val sorted: List<GuestRosterEntry> = roster.slice(0)
+    sorted.sort { a, b -> a.guestName.toLowerCase().localeCompare(b.guestName.toLowerCase()) }
+    return sorted
+}
+
+fun filterDietaryRecords(records: List<RsvpRecord>): List<RsvpRecord> {
+    var result: List<RsvpRecord> = listOf()
+    for (r in records) {
+        if (r.attending && r.dietaryNotes.trim().length > 0) {
+            result = result.concat(listOf(r))
+        }
+    }
+    return result
+}
+
+fun initialStatusText(): String {
+    val configured: Boolean = isFirebaseUrlConfigured(resolveDefaultFirebaseUrl())
+    return if (configured) "Ready to load RSVPs from Firebase." else "Configure your Firebase Realtime Database URL below, or preview with sample data."
+}
+
+class RsvpAdminViewModel : ViewModel() {
+    val firebaseUrl = MutableStateFlow(resolveDefaultFirebaseUrl())
+    val authToken = MutableStateFlow(resolveDefaultAuthToken())
+    val showSettings = MutableStateFlow(!isFirebaseUrlConfigured(resolveDefaultFirebaseUrl()))
+
+    val records = MutableStateFlow(listOf<RsvpRecord>())
+    val isLoading = MutableStateFlow(false)
+    val errorMessage = MutableStateFlow("")
+    val statusMessage = MutableStateFlow(initialStatusText())
+    val lastUpdated = MutableStateFlow("")
+    val isDemoMode = MutableStateFlow(false)
+
+    val activeTab = MutableStateFlow("responses")
+    val searchQuery = MutableStateFlow("")
+    val filterMode = MutableStateFlow("all")
+    val sortMode = MutableStateFlow("newest")
+    val confirmDeleteId = MutableStateFlow("")
+    val deletingId = MutableStateFlow("")
+
+    private var hasInitialized: Boolean = false
+
+    fun updateFirebaseUrl(value: String) { this.firebaseUrl.value = value }
+    fun updateAuthToken(value: String) { this.authToken.value = value }
+    fun toggleSettings() { this.showSettings.value = !this.showSettings.value }
+    fun updateActiveTab(tab: String) { this.activeTab.value = tab }
+    fun updateSearchQuery(value: String) { this.searchQuery.value = value }
+    fun updateFilterMode(mode: String) { this.filterMode.value = mode }
+    fun updateSortMode(mode: String) { this.sortMode.value = mode }
+    fun requestDelete(id: String) { this.confirmDeleteId.value = id }
+    fun cancelDelete() { this.confirmDeleteId.value = "" }
+
+    fun loadInitialIfNeeded() {
+        if (this.hasInitialized) {
+            return
+        }
+        this.hasInitialized = true
+        if (isFirebaseUrlConfigured(this.firebaseUrl.value)) {
+            this.loadRsvps()
+        }
+    }
+
+    fun saveSettingsAndRefresh() {
+        writeStorageValue(STORAGE_KEY_URL, this.firebaseUrl.value)
+        writeStorageValue(STORAGE_KEY_TOKEN, this.authToken.value)
+        this.isDemoMode.value = false
+        if (isFirebaseUrlConfigured(this.firebaseUrl.value)) {
+            this.showSettings.value = false
+            this.loadRsvps()
+        } else {
+            this.errorMessage.value = "Please enter a valid Firebase Realtime Database URL (e.g. https://your-project-default-rtdb.firebaseio.com)."
+        }
+    }
+
+    fun resetSettingsToDefaults() {
+        clearStoredSettings()
+        val url: String = resolveDefaultFirebaseUrl()
+        val token: String = resolveDefaultAuthToken()
+        this.firebaseUrl.value = url
+        this.authToken.value = token
+        this.statusMessage.value = "Reset connection settings to project defaults."
+        this.errorMessage.value = ""
+    }
+
+    fun loadRsvps() {
+        if (this.isLoading.value) {
+            return
+        }
+
+        if (!isFirebaseUrlConfigured(this.firebaseUrl.value)) {
+            this.showSettings.value = true
+            this.errorMessage.value = "Firebase URL is not configured yet. Update it in Connection Settings or click Preview Demo Data."
+            return
+        }
+
+        this.isLoading.value = true
+        this.errorMessage.value = ""
+        this.statusMessage.value = "Fetching RSVP responses from Firebase..."
+        this.confirmDeleteId.value = ""
+
+        fetchRsvps(
+            baseUrl = this.firebaseUrl.value,
+            authToken = this.authToken.value,
+            onSuccess = { fetched ->
+                this.records.value = fetched
+                this.isDemoMode.value = false
+                this.isLoading.value = false
+                val nowOpts: Any = JSON.parse("{\"hour\":\"numeric\",\"minute\":\"2-digit\",\"second\":\"2-digit\"}")
+                this.lastUpdated.value = Date().toLocaleTimeString("en-US", nowOpts)
+                if (fetched.length == 0) {
+                    this.statusMessage.value = "Connected to Firebase. No RSVP responses have been submitted yet."
+                } else {
+                    this.statusMessage.value = "Loaded ${fetched.length} RSVP response(s) from Firebase."
+                }
+            },
+            onError = { msg ->
+                this.isLoading.value = false
+                this.errorMessage.value = "Could not load RSVPs: ${msg}. Verify your database URL, auth token, and Firebase Realtime Database read rules."
+                this.statusMessage.value = ""
+            }
+        )
+    }
+
+    fun loadDemoData() {
+        this.records.value = sampleRsvpRecords()
+        this.isDemoMode.value = true
+        this.showSettings.value = false
+        this.errorMessage.value = ""
+        this.confirmDeleteId.value = ""
+        this.lastUpdated.value = "Demo Data"
+        this.statusMessage.value = "Showing sample demo RSVPs. Connect your Firebase database to view real submissions."
+    }
+
+    fun removeLocalRecord(id: String) {
+        var remaining: List<RsvpRecord> = listOf()
+        for (r in this.records.value) {
+            if (r.id != id) {
+                remaining = remaining.concat(listOf(r))
+            }
+        }
+        this.records.value = remaining
+        this.confirmDeleteId.value = ""
+        this.deletingId.value = ""
+        this.statusMessage.value = if (this.isDemoMode.value) "Removed sample entry locally (demo mode)." else "Deleted RSVP entry from Firebase."
+    }
+
+    fun confirmDelete(id: String) {
+        if (this.deletingId.value.length > 0) {
+            return
+        }
+        this.deletingId.value = id
+        this.errorMessage.value = ""
+
+        if (this.isDemoMode.value) {
+            this.removeLocalRecord(id)
+            return
+        }
+
+        deleteRsvpRecord(
+            baseUrl = this.firebaseUrl.value,
+            authToken = this.authToken.value,
+            id = id,
+            onSuccess = {
+                this.removeLocalRecord(id)
+            },
+            onError = { msg ->
+                this.deletingId.value = ""
+                this.errorMessage.value = "Could not delete RSVP: ${msg}"
+            }
+        )
+    }
+
+    fun exportCurrentCsv() {
+        val visible: List<RsvpRecord> = filterAndSortRsvps(
+            this.records.value,
+            this.searchQuery.value,
+            this.filterMode.value,
+            this.sortMode.value
+        )
+        if (visible.length == 0) {
+            this.statusMessage.value = "No visible RSVP responses to export."
+            return
+        }
+        val ok: Boolean = exportRsvpsToCsv(visible)
+        if (ok) {
+            this.statusMessage.value = "Exported ${visible.length} RSVP response(s) to CSV."
+        } else {
+            this.errorMessage.value = "Could not generate CSV file."
+        }
+    }
+}

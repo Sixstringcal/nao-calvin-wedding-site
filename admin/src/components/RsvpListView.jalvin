@@ -1,0 +1,467 @@
+import @jalvin/ui.Box
+import @jalvin/ui.Card
+import @jalvin/ui.Column
+import @jalvin/ui.Modifier
+import @jalvin/ui.Row
+import @jalvin/ui.Text
+import @jalvin/ui.TextStyle
+import @jalvin/ui.useIsHovered
+import @jalvin/ui.useMutableInteractionSource
+import admin.src.components.AdminHeader.AdminActionButton
+import admin.src.models.RsvpRecord.RsvpRecord
+import admin.src.services.RsvpAdminService.formatSubmittedTimestamp
+
+component fun DangerInlineButton(
+    label: String,
+    filled: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    val interactionSource = useMutableInteractionSource()
+    val isHovered = useIsHovered(interactionSource)
+
+    var bgColor: String = "transparent"
+    if (filled) {
+        bgColor = if (isHovered && enabled) "#8d2626" else "#a53333"
+    } else if (isHovered && enabled) {
+        bgColor = "#fae8e8"
+    }
+
+    var borderColor: String = "1px solid #ecd8d8"
+    if (filled) {
+        borderColor = "1px solid #8d2626"
+    } else if (isHovered && enabled) {
+        borderColor = "1px solid #d9a0a0"
+    }
+
+    var textColor: String = "#b06464"
+    if (filled) {
+        textColor = "#ffffff"
+    } else if (isHovered && enabled) {
+        textColor = "#8d2626"
+    }
+
+    return Card(
+        onClick = { if (enabled) { onClick() } },
+        elevation = 0,
+        outlined = false,
+        modifier = Modifier
+            .background(bgColor)
+            .border(borderColor)
+            .borderRadius(16)
+            .padding("4px 12px")
+            .hoverable(interactionSource)
+            .cursor(if (enabled) "pointer" else "default")
+    ) {
+        Text(
+            text = label,
+            style = TextStyle.labelSmall,
+            color = textColor,
+            modifier = Modifier.Default
+                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                .fontSize(11)
+                .fontWeight(500)
+                .letterSpacing("0.04em")
+        )
+    }
+}
+
+component fun AdditionalGuestsBlock(guests: List<String>) {
+    return Column(modifier = Modifier.fillMaxWidth(), spacing = 8) {
+        Text(
+            text = "ADDITIONAL GUESTS (${guests.length})",
+            style = TextStyle.labelSmall,
+            color = "#8b725d",
+            modifier = Modifier.Default
+                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                .letterSpacing("0.14em")
+                .fontSize(10)
+                .fontWeight(600)
+        )
+        Row(spacing = 8, wrap = true) {
+            for (guestName in guests) {
+                Box(
+                    modifier = Modifier
+                        .background("#f7f1e8")
+                        .border("1px solid #e4d4c3")
+                        .borderRadius(16)
+                        .padding("5px 12px")
+                ) {
+                    Text(
+                        text = guestName,
+                        style = TextStyle.bodySmall,
+                        color = "#3b2c22",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .fontSize(12)
+                            .fontWeight(500)
+                    )
+                }
+            }
+        }
+    }
+}
+
+component fun DietaryNotesBlock(notes: String) {
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background("#fdf6e7")
+            .border("1px solid #e9d3a8")
+            .borderRadius(10)
+            .padding("12px 14px")
+    ) {
+        Column(spacing = 4) {
+            Text(
+                text = "DIETARY REQUIREMENTS & ALLERGIES",
+                style = TextStyle.labelSmall,
+                color = "#8f5f1e",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .letterSpacing("0.14em")
+                    .fontSize(10)
+                    .fontWeight(600)
+            )
+            Text(
+                text = notes,
+                style = TextStyle.bodySmall,
+                color = "#543812",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .fontSize(13)
+                    .lineHeight("1.55")
+            )
+        }
+    }
+}
+
+component fun MessageBlock(message: String) {
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background("#fbf8f3")
+            .border("1px solid #ede0d2")
+            .borderRadius(10)
+            .padding("12px 14px")
+    ) {
+        Column(spacing = 4) {
+            Text(
+                text = "NOTE FOR NAO & CALVIN",
+                style = TextStyle.labelSmall,
+                color = "#8b725d",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .letterSpacing("0.14em")
+                    .fontSize(10)
+                    .fontWeight(600)
+            )
+            Text(
+                text = "\"${message}\"",
+                style = TextStyle.bodyMedium,
+                color = "#4b3b30",
+                modifier = Modifier.Default
+                    .fontFamily("'Cormorant Garamond', Georgia, serif")
+                    .fontSize(17)
+                    .lineHeight("1.55")
+            )
+        }
+    }
+}
+
+component fun DeleteControlBar(
+    recordId: String,
+    isConfirming: Boolean,
+    isDeleting: Boolean,
+    onRequestDelete: (String) -> Unit,
+    onConfirmDelete: (String) -> Unit,
+    onCancelDelete: () -> Unit
+) {
+    val confirmLabel: String = if (isDeleting) "Deleting..." else "Confirm Delete"
+
+    return Row(
+        modifier = Modifier.fillMaxWidth().paddingTop(6),
+        horizontalArrangement = "spaceBetween",
+        verticalAlignment = "center",
+        wrap = true,
+        spacing = 8
+    ) {
+        Text(
+            text = "Record ID: ${recordId}",
+            style = TextStyle.labelSmall,
+            color = "#a89789",
+            modifier = Modifier.Default
+                .fontFamily("monospace")
+                .fontSize(11)
+        )
+
+        if (isConfirming) {
+            Row(spacing = 8, verticalAlignment = "center") {
+                DangerInlineButton(
+                    label = confirmLabel,
+                    filled = true,
+                    enabled = !isDeleting,
+                    onClick = { onConfirmDelete(recordId) }
+                )
+                DangerInlineButton(
+                    label = "Cancel",
+                    filled = false,
+                    enabled = !isDeleting,
+                    onClick = onCancelDelete
+                )
+            }
+        }
+        if (!isConfirming) {
+            DangerInlineButton(
+                label = "Delete",
+                filled = false,
+                enabled = !isDeleting,
+                onClick = { onRequestDelete(recordId) }
+            )
+        }
+    }
+}
+
+component fun RsvpEntryCard(
+    record: RsvpRecord,
+    confirmDeleteId: String,
+    deletingId: String,
+    onRequestDelete: (String) -> Unit,
+    onConfirmDelete: (String) -> Unit,
+    onCancelDelete: () -> Unit
+) {
+    val statusText: String = if (record.attending) "ATTENDING" else "DECLINED"
+    val statusBg: String = if (record.attending) "#edf5ef" else "#faeeee"
+    val statusBorder: String = if (record.attending) "1px solid #c8decb" else "1px solid #e5c8c8"
+    val statusColor: String = if (record.attending) "#2c5e3b" else "#8e3b3b"
+
+    val partyLabel: String = if (record.guestCount == 1) "1 GUEST" else "${record.guestCount} GUESTS"
+    val formattedDate: String = formatSubmittedTimestamp(record.submittedAt)
+    val hasAdditional: Boolean = record.additionalGuestNames.length > 0
+    val hasDietary: Boolean = record.dietaryNotes.length > 0
+    val hasMessage: Boolean = record.message.length > 0
+    val isConfirming: Boolean = confirmDeleteId == record.id
+    val isDeleting: Boolean = deletingId == record.id
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("22px 24px")
+            .background("#ffffff")
+            .border("1px solid #ebd9c8")
+            .borderRadius(16)
+            .boxShadow("0 10px 26px -14px rgba(60, 45, 35, 0.08)")
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), spacing = 14) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = "spaceBetween",
+                verticalAlignment = "center",
+                wrap = true,
+                spacing = 10
+            ) {
+                Column(spacing = 4) {
+                    Text(
+                        text = record.fullName,
+                        style = TextStyle.headlineSmall,
+                        color = "#2e231c",
+                        modifier = Modifier.Default
+                            .fontFamily("'Cormorant Garamond', Georgia, serif")
+                            .fontSize(26)
+                            .fontWeight(600)
+                    )
+                    if (record.email.length > 0) {
+                        Text(
+                            text = record.email,
+                            style = TextStyle.bodySmall,
+                            color = "#7c6758",
+                            modifier = Modifier.Default
+                                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                .fontSize(12)
+                        )
+                    }
+                }
+
+                Column(spacing = 6, horizontalAlignment = "end") {
+                    Row(spacing = 8, wrap = true, verticalAlignment = "center") {
+                        Box(
+                            modifier = Modifier
+                                .background(statusBg)
+                                .border(statusBorder)
+                                .borderRadius(14)
+                                .padding("4px 11px")
+                        ) {
+                            Text(
+                                text = statusText,
+                                style = TextStyle.labelSmall,
+                                color = statusColor,
+                                modifier = Modifier.Default
+                                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                    .letterSpacing("0.1em")
+                                    .fontSize(10)
+                                    .fontWeight(600)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .background("#faf5ed")
+                                .border("1px solid #e0cfbd")
+                                .borderRadius(14)
+                                .padding("4px 11px")
+                        ) {
+                            Text(
+                                text = partyLabel,
+                                style = TextStyle.labelSmall,
+                                color = "#5a4537",
+                                modifier = Modifier.Default
+                                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                    .letterSpacing("0.1em")
+                                    .fontSize(10)
+                                    .fontWeight(600)
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = formattedDate,
+                        style = TextStyle.labelSmall,
+                        color = "#9c897b",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .fontSize(11)
+                    )
+                }
+            }
+
+            if (hasAdditional) {
+                AdditionalGuestsBlock(guests = record.additionalGuestNames)
+            }
+
+            if (hasDietary) {
+                DietaryNotesBlock(notes = record.dietaryNotes)
+            }
+
+            if (hasMessage) {
+                MessageBlock(message = record.message)
+            }
+
+            DeleteControlBar(
+                recordId = record.id,
+                isConfirming = isConfirming,
+                isDeleting = isDeleting,
+                onRequestDelete = onRequestDelete,
+                onConfirmDelete = onConfirmDelete,
+                onCancelDelete = onCancelDelete
+            )
+        }
+    }
+}
+
+component fun EmptyRsvpState(
+    hasAnyRecords: Boolean,
+    onOpenSettings: () -> Unit,
+    onLoadDemo: () -> Unit,
+    onClearFilters: () -> Unit
+) {
+    val heading: String = if (hasAnyRecords) "No matching RSVP responses" else "No RSVP responses loaded yet"
+    val body: String = if (hasAnyRecords) "Try adjusting your search query or filter selection." else "Connect your Firebase Realtime Database in settings to load live submissions, or load sample demo data to explore the dashboard."
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("42px 24px")
+            .background("#ffffff")
+            .border("1px solid #ebd9c8")
+            .borderRadius(16)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().maxWidth(520).margin("0 auto"),
+            spacing = 14,
+            horizontalAlignment = "center"
+        ) {
+            Text(
+                text = "✦",
+                style = TextStyle.titleMedium,
+                color = "#b28a64",
+                modifier = Modifier.Default.fontSize(16)
+            )
+            Text(
+                text = heading,
+                style = TextStyle.headlineSmall,
+                color = "#2e231c",
+                modifier = Modifier.Default
+                    .fontFamily("'Cormorant Garamond', Georgia, serif")
+                    .fontSize(26)
+                    .textAlign("center")
+            )
+            Text(
+                text = body,
+                style = TextStyle.bodySmall,
+                color = "#776558",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .fontSize(13)
+                    .lineHeight("1.6")
+                    .textAlign("center")
+            )
+
+            if (hasAnyRecords) {
+                AdminActionButton(
+                    label = "Clear Filters",
+                    primary = true,
+                    onClick = onClearFilters
+                )
+            }
+            if (!hasAnyRecords) {
+                Row(spacing = 10, wrap = true) {
+                    AdminActionButton(
+                        label = "Configure Firebase",
+                        primary = true,
+                        onClick = onOpenSettings
+                    )
+                    AdminActionButton(
+                        label = "Preview Demo Data",
+                        onClick = onLoadDemo
+                    )
+                }
+            }
+        }
+    }
+}
+
+component fun RsvpListView(
+    visibleRecords: List<RsvpRecord>,
+    totalRecordCount: Int,
+    confirmDeleteId: String,
+    deletingId: String,
+    onRequestDelete: (String) -> Unit,
+    onConfirmDelete: (String) -> Unit,
+    onCancelDelete: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onLoadDemo: () -> Unit,
+    onClearFilters: () -> Unit
+) {
+    val isEmpty: Boolean = visibleRecords.length == 0
+    val hasAny: Boolean = totalRecordCount > 0
+
+    return Column(modifier = Modifier.fillMaxWidth(), spacing = 14) {
+        if (isEmpty) {
+            EmptyRsvpState(
+                hasAnyRecords = hasAny,
+                onOpenSettings = onOpenSettings,
+                onLoadDemo = onLoadDemo,
+                onClearFilters = onClearFilters
+            )
+        }
+
+        for (record in visibleRecords) {
+            RsvpEntryCard(
+                record = record,
+                confirmDeleteId = confirmDeleteId,
+                deletingId = deletingId,
+                onRequestDelete = onRequestDelete,
+                onConfirmDelete = onConfirmDelete,
+                onCancelDelete = onCancelDelete
+            )
+        }
+    }
+}

@@ -1,4 +1,6 @@
-import @jalvin/runtime.*
+import @jalvin/runtime.MutableStateFlow
+import @jalvin/runtime.ViewModel
+import @jalvin/runtime.listOf
 import @jalvin/ui.Color
 import src.models.WeddingData.AdditionalGuestInput
 import src.models.WeddingData.RsvpPayload
@@ -52,7 +54,7 @@ class RsvpViewModel : ViewModel() {
     fun updateDietaryNotes(value: String) { this.dietaryNotes.value = value }
     fun updateNote(value: String) { this.note.value = value }
 
-    suspend fun submit() {
+    fun submit() {
         if (this.isSubmitting.value) {
             return
         }
@@ -79,27 +81,29 @@ class RsvpViewModel : ViewModel() {
         this.statusText.value = Res.RSVP_STATUS_SUBMITTING
         this.statusColor.value = Color.OnSurfaceVariant
 
-        try {
-            submitRsvp(
-                RsvpPayload(
-                    fullName = this.fullName.value,
-                    email = this.email.value,
-                    guestCount = totalGuestCount,
-                    additionalGuestNames = parsedAdditionalGuestNames,
-                    attending = this.attending.value,
-                    dietaryNotes = this.dietaryNotes.value,
-                    message = this.note.value,
-                    submittedAt = Date().toISOString()
-                )
-            )
+        val payload: RsvpPayload = RsvpPayload(
+            fullName = this.fullName.value.trim(),
+            email = this.email.value.trim(),
+            guestCount = totalGuestCount,
+            additionalGuestNames = parsedAdditionalGuestNames,
+            attending = this.attending.value,
+            dietaryNotes = this.dietaryNotes.value.trim(),
+            message = this.note.value.trim(),
+            submittedAt = Date().toISOString()
+        )
 
-            this.isSubmitting.value = false
-            this.statusText.value = Res.RSVP_STATUS_SUCCESS
-            this.statusColor.value = Color.Success
-        } catch (e: Any) {
-            this.isSubmitting.value = false
-            this.statusText.value = Res.RSVP_STATUS_ERROR
-            this.statusColor.value = Color.Error
-        }
+        submitRsvp(
+            payload = payload,
+            onSuccess = {
+                this.isSubmitting.value = false
+                this.statusText.value = Res.RSVP_STATUS_SUCCESS
+                this.statusColor.value = Color.Success
+            },
+            onError = { _ ->
+                this.isSubmitting.value = false
+                this.statusText.value = Res.RSVP_STATUS_ERROR
+                this.statusColor.value = Color.Error
+            }
+        )
     }
 }

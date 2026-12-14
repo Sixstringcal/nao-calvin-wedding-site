@@ -1,0 +1,231 @@
+import @jalvin/ui.Box
+import @jalvin/ui.Card
+import @jalvin/ui.Column
+import @jalvin/ui.Input
+import @jalvin/ui.Modifier
+import @jalvin/ui.Row
+import @jalvin/ui.Text
+import @jalvin/ui.TextStyle
+import @jalvin/ui.useIsHovered
+import @jalvin/ui.useMutableInteractionSource
+
+component fun FilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val interactionSource = useMutableInteractionSource()
+    val isHovered = useIsHovered(interactionSource)
+
+    val bgColor: String = if (selected) "#33261d" else if (isHovered) "#f4ede4" else "#ffffff"
+    val borderColor: String = if (selected) "1px solid #33261d" else if (isHovered) "1px solid #a8845e" else "1px solid #dfd0c0"
+    val textColor: String = if (selected) "#faf6f0" else "#5a4537"
+
+    return Card(
+        onClick = onClick,
+        elevation = 0,
+        outlined = false,
+        modifier = Modifier
+            .background(bgColor)
+            .border(borderColor)
+            .borderRadius(20)
+            .padding("6px 14px")
+            .hoverable(interactionSource)
+            .cursor("pointer")
+    ) {
+        Text(
+            text = label,
+            style = TextStyle.labelSmall,
+            color = textColor,
+            modifier = Modifier.Default
+                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                .letterSpacing("0.08em")
+                .fontSize(11)
+                .fontWeight(if (selected) 600 else 500)
+        )
+    }
+}
+
+component fun ViewTabButton(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val interactionSource = useMutableInteractionSource()
+    val isHovered = useIsHovered(interactionSource)
+
+    return Card(
+        onClick = onClick,
+        elevation = 0,
+        outlined = false,
+        modifier = Modifier
+            .padding("6px 16px")
+            .background("transparent")
+            .border("none")
+            .borderRadius(0)
+            .hoverable(interactionSource)
+            .cursor("pointer")
+    ) {
+        Column(spacing = 6, horizontalAlignment = "center") {
+            Text(
+                text = label,
+                style = TextStyle.labelLarge,
+                color = if (selected) "#2e231c" else if (isHovered) "#5a4537" else "#8a7769",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .letterSpacing("0.14em")
+                    .fontSize(11)
+                    .fontWeight(if (selected) 600 else 500)
+            )
+            Box(
+                modifier = Modifier
+                    .width(if (selected) 36 else 0)
+                    .height("2px")
+                    .background(if (selected) "#b28a64" else "transparent")
+            ) {}
+        }
+    }
+}
+
+component fun ResponseControls(
+    searchQuery: String,
+    filterMode: String,
+    sortMode: String,
+    visibleCount: Int,
+    totalCount: Int,
+    onSearchChange: (String) -> Unit,
+    onFilterChange: (String) -> Unit,
+    onSortChange: (String) -> Unit
+) {
+    val countLabel: String = "Showing ${visibleCount} of ${totalCount} ${if (totalCount == 1) "response" else "responses"}"
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("18px 20px")
+            .background("#ffffff")
+            .border("1px solid #ebd9c8")
+            .borderRadius(14)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), spacing = 14) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                spacing = 12,
+                verticalAlignment = "center",
+                wrap = true
+            ) {
+                Box(modifier = Modifier.flex(1).minWidth(240)) {
+                    Input(
+                        value = searchQuery,
+                        onValueChange = onSearchChange,
+                        placeholder = "Search by name, guest, email, dietary note, or message...",
+                        type = "search",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Text(
+                    text = countLabel,
+                    style = TextStyle.bodySmall,
+                    color = "#7d6b5e",
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .fontSize(12)
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = "spaceBetween",
+                verticalAlignment = "center",
+                wrap = true,
+                spacing = 12
+            ) {
+                Row(spacing = 8, wrap = true, verticalAlignment = "center") {
+                    Text(
+                        text = "FILTER:",
+                        style = TextStyle.labelSmall,
+                        color = "#9b8471",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .letterSpacing("0.14em")
+                            .fontSize(10)
+                            .fontWeight(600)
+                    )
+                    FilterPill(label = "All", selected = filterMode == "all", onClick = { onFilterChange("all") })
+                    FilterPill(label = "Attending", selected = filterMode == "attending", onClick = { onFilterChange("attending") })
+                    FilterPill(label = "Declined", selected = filterMode == "declined", onClick = { onFilterChange("declined") })
+                    FilterPill(label = "Dietary Notes", selected = filterMode == "dietary", onClick = { onFilterChange("dietary") })
+                }
+
+                Row(spacing = 8, wrap = true, verticalAlignment = "center") {
+                    Text(
+                        text = "SORT:",
+                        style = TextStyle.labelSmall,
+                        color = "#9b8471",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .letterSpacing("0.14em")
+                            .fontSize(10)
+                            .fontWeight(600)
+                    )
+                    FilterPill(label = "Newest", selected = sortMode == "newest", onClick = { onSortChange("newest") })
+                    FilterPill(label = "Oldest", selected = sortMode == "oldest", onClick = { onSortChange("oldest") })
+                    FilterPill(label = "Name A–Z", selected = sortMode == "name", onClick = { onSortChange("name") })
+                    FilterPill(label = "Party Size", selected = sortMode == "partySize", onClick = { onSortChange("partySize") })
+                }
+            }
+        }
+    }
+}
+
+component fun FilterToolbar(
+    activeTab: String,
+    searchQuery: String,
+    filterMode: String,
+    sortMode: String,
+    visibleCount: Int,
+    totalCount: Int,
+    attendingHeadcount: Int,
+    onTabChange: (String) -> Unit,
+    onSearchChange: (String) -> Unit,
+    onFilterChange: (String) -> Unit,
+    onSortChange: (String) -> Unit
+) {
+    val responsesTabLabel: String = "RESPONSES (${totalCount})"
+    val rosterTabLabel: String = "GUEST ROSTER & DIETARY (${attendingHeadcount})"
+
+    return Column(modifier = Modifier.fillMaxWidth(), spacing = 14) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .boxShadow("0 1px 0 #e5d5c5"),
+            spacing = 8,
+            wrap = true
+        ) {
+            ViewTabButton(
+                label = responsesTabLabel,
+                selected = activeTab == "responses",
+                onClick = { onTabChange("responses") }
+            )
+            ViewTabButton(
+                label = rosterTabLabel,
+                selected = activeTab == "roster",
+                onClick = { onTabChange("roster") }
+            )
+        }
+
+        if (activeTab == "responses") {
+            ResponseControls(
+                searchQuery = searchQuery,
+                filterMode = filterMode,
+                sortMode = sortMode,
+                visibleCount = visibleCount,
+                totalCount = totalCount,
+                onSearchChange = onSearchChange,
+                onFilterChange = onFilterChange,
+                onSortChange = onSortChange
+            )
+        }
+    }
+}

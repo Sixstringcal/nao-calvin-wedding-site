@@ -1,0 +1,409 @@
+import @jalvin/runtime.error
+import @jalvin/runtime.listOf
+import admin.src.models.RsvpRecord.RsvpRecord
+import src.services.RsvpService.resolvedFirebaseRtdbUrl
+import src.services.RsvpService.resolvedFirebaseAuthToken
+
+const val STORAGE_KEY_URL: String = "wedding_admin_rtdb_url"
+const val STORAGE_KEY_TOKEN: String = "wedding_admin_auth_token"
+
+fun readStorageValue(key: String): String {
+    try {
+        val raw: Any = localStorage.getItem(key)
+        if (raw != null) {
+            return "${raw}".trim()
+        }
+    } catch (e: Error) {}
+    return ""
+}
+
+fun writeStorageValue(key: String, value: String) {
+    try {
+        val trimmed: String = value.trim()
+        if (trimmed.length > 0) {
+            localStorage.setItem(key, trimmed)
+        } else {
+            localStorage.removeItem(key)
+        }
+    } catch (e: Error) {}
+}
+
+fun clearStoredSettings() {
+    try {
+        localStorage.removeItem(STORAGE_KEY_URL)
+        localStorage.removeItem(STORAGE_KEY_TOKEN)
+    } catch (e: Error) {}
+}
+
+fun resolveDefaultFirebaseUrl(): String {
+    val saved: String = readStorageValue(STORAGE_KEY_URL)
+    if (saved.length > 0) {
+        return saved
+    }
+    return resolvedFirebaseRtdbUrl()
+}
+
+fun resolveDefaultAuthToken(): String {
+    val saved: String = readStorageValue(STORAGE_KEY_TOKEN)
+    if (saved.length > 0) {
+        return saved
+    }
+    return resolvedFirebaseAuthToken()
+}
+
+fun isFirebaseUrlConfigured(url: String): Boolean {
+    val trimmed: String = url.trim()
+    if (trimmed.length == 0) {
+        return false
+    }
+    if (trimmed.includes("YOUR_PROJECT_ID")) {
+        return false
+    }
+    return trimmed.startsWith("https://") || trimmed.startsWith("http://")
+}
+
+fun normalizeBaseUrl(url: String): String {
+    var clean: String = url.trim()
+    while (clean.endsWith("/")) {
+        clean = clean.slice(0, clean.length - 1)
+    }
+    return clean
+}
+
+fun parseRsvpEntry(id: String, entry: Any): RsvpRecord {
+    val rawName: Any = entry.fullName
+    val fullName: String = if (rawName != null && "${rawName}".trim().length > 0) "${rawName}".trim() else "Unnamed Guest"
+
+    val rawEmail: Any = entry.email
+    val email: String = if (rawEmail != null) "${rawEmail}".trim() else ""
+
+    var additionalGuests: List<String> = listOf()
+    val rawGuests: Any = entry.additionalGuestNames
+    if (rawGuests != null && Array.isArray(rawGuests)) {
+        val guestArr: List<Any> = rawGuests
+        for (g in guestArr) {
+            if (g != null) {
+                val trimmedGuest: String = "${g}".trim()
+                if (trimmedGuest.length > 0) {
+                    additionalGuests = additionalGuests.concat(listOf(trimmedGuest))
+                }
+            }
+        }
+    }
+
+    val attending: Boolean = if (entry.attending == false) false else true
+
+    val rawCount: Any = entry.guestCount
+    val parsedCount: Int = if (rawCount != null) parseInt("${rawCount}", 10) else 0
+    val guestCount: Int = if (!isNaN(parsedCount) && parsedCount > 0) parsedCount else (additionalGuests.length + 1)
+
+    val rawDietary: Any = entry.dietaryNotes
+    val dietaryNotes: String = if (rawDietary != null) "${rawDietary}".trim() else ""
+
+    val rawMessage: Any = entry.message
+    val message: String = if (rawMessage != null) "${rawMessage}".trim() else ""
+
+    val rawSubmittedAt: Any = entry.submittedAt
+    val submittedAt: String = if (rawSubmittedAt != null) "${rawSubmittedAt}".trim() else ""
+
+    return RsvpRecord(
+        id = id,
+        fullName = fullName,
+        email = email,
+        guestCount = guestCount,
+        additionalGuestNames = additionalGuests,
+        attending = attending,
+        dietaryNotes = dietaryNotes,
+        message = message,
+        submittedAt = submittedAt
+    )
+}
+
+fun parseRsvpsResponse(rawData: Any): List<RsvpRecord> {
+    if (rawData == null) {
+        return listOf()
+    }
+    val keys: List<String> = Object.keys(rawData)
+    var parsed: List<RsvpRecord> = listOf()
+    for (key in keys) {
+        val entry: Any = rawData[key]
+        if (entry != null) {
+            parsed = parsed.concat(listOf(parseRsvpEntry(key, entry)))
+        }
+    }
+    return parsed
+}
+
+fun parseJsonResponse(res: Any): Any {
+    if (!res.ok) {
+        error("HTTP ${res.status} ${res.statusText}")
+    }
+    return res.json()
+}
+
+fun verifyOkResponse(res: Any): Boolean {
+    if (!res.ok) {
+        error("HTTP ${res.status} ${res.statusText}")
+    }
+    return true
+}
+
+fun hasBrowserOrigin(): Boolean {
+    try {
+        val win: Any = window
+        return win != null && win.location != null && win.location.origin != null && "${win.location.origin}".startsWith("http")
+    } catch (e: Error) {
+        return false
+    }
+}
+
+fun fetchRsvpsDirect(
+    cleanBase: String,
+    trimmedToken: String,
+    onSuccess: (List<RsvpRecord>) -> Unit,
+    onError: (String) -> Unit
+) {
+    val authQuery: String = if (trimmedToken.length > 0) "?auth=${encodeURIComponent(trimmedToken)}" else ""
+    val url: String = "${cleanBase}/rsvps.json${authQuery}"
+
+    fetch(url)
+        .then { response -> parseJsonResponse(response) }
+        .then { rawData -> onSuccess(parseRsvpsResponse(rawData)) }
+        .catch { err ->
+            val msg: String = if (err != null && err.message != null) "${err.message}" else "Failed to fetch RSVPs."
+            onError(msg)
+        }
+}
+
+fun handleProxyFetchResponse(
+    res: Any,
+    cleanBase: String,
+    onSuccess: (List<RsvpRecord>) -> Unit,
+    onError: (String) -> Unit
+) {
+    if (res.status == 503) {
+        fetchRsvpsDirect(cleanBase, "", onSuccess, onError)
+        return
+    }
+    if (!res.ok) {
+        res.text().then { bodyText ->
+            onError("HTTP ${res.status} ${res.statusText}: ${bodyText}")
+        }.catch { _ ->
+            onError("HTTP ${res.status} ${res.statusText}")
+        }
+        return
+    }
+    res.json()
+        .then { rawData -> onSuccess(parseRsvpsResponse(rawData)) }
+        .catch { err ->
+            val msg: String = if (err != null && err.message != null) "${err.message}" else "Failed to parse RSVP response."
+            onError(msg)
+        }
+}
+
+fun fetchRsvps(
+    baseUrl: String,
+    authToken: String,
+    onSuccess: (List<RsvpRecord>) -> Unit,
+    onError: (String) -> Unit
+) {
+    if (!isFirebaseUrlConfigured(baseUrl)) {
+        onError("Firebase Realtime Database URL is not configured yet.")
+        return
+    }
+
+    val cleanBase: String = normalizeBaseUrl(baseUrl)
+    val trimmedToken: String = authToken.trim()
+
+    if (trimmedToken.length == 0 && hasBrowserOrigin()) {
+        val proxyUrl: String = "/__admin_api/rsvps?baseUrl=${encodeURIComponent(cleanBase)}"
+        fetch(proxyUrl)
+            .then { response -> handleProxyFetchResponse(response, cleanBase, onSuccess, onError) }
+            .catch { _ -> fetchRsvpsDirect(cleanBase, "", onSuccess, onError) }
+        return
+    }
+
+    fetchRsvpsDirect(cleanBase, trimmedToken, onSuccess, onError)
+}
+
+fun deleteRsvpDirect(
+    cleanBase: String,
+    trimmedToken: String,
+    id: String,
+    onSuccess: () -> Unit,
+    onError: (String) -> Unit
+) {
+    val authQuery: String = if (trimmedToken.length > 0) "?auth=${encodeURIComponent(trimmedToken)}" else ""
+    val url: String = "${cleanBase}/rsvps/${encodeURIComponent(id)}.json${authQuery}"
+    val reqOpts: Any = JSON.parse("{\"method\":\"DELETE\"}")
+
+    fetch(url, reqOpts)
+        .then { response -> verifyOkResponse(response) }
+        .then { _ -> onSuccess() }
+        .catch { err ->
+            val msg: String = if (err != null && err.message != null) "${err.message}" else "Delete failed."
+            onError(msg)
+        }
+}
+
+fun handleProxyDeleteResponse(
+    res: Any,
+    cleanBase: String,
+    id: String,
+    onSuccess: () -> Unit,
+    onError: (String) -> Unit
+) {
+    if (res.status == 503) {
+        deleteRsvpDirect(cleanBase, "", id, onSuccess, onError)
+        return
+    }
+    if (!res.ok) {
+        onError("HTTP ${res.status} ${res.statusText}")
+        return
+    }
+    onSuccess()
+}
+
+fun deleteRsvpRecord(
+    baseUrl: String,
+    authToken: String,
+    id: String,
+    onSuccess: () -> Unit,
+    onError: (String) -> Unit
+) {
+    if (!isFirebaseUrlConfigured(baseUrl)) {
+        onError("Firebase Realtime Database URL is not configured.")
+        return
+    }
+
+    val cleanBase: String = normalizeBaseUrl(baseUrl)
+    val trimmedToken: String = authToken.trim()
+
+    if (trimmedToken.length == 0 && hasBrowserOrigin()) {
+        val proxyUrl: String = "/__admin_api/rsvps/${encodeURIComponent(id)}?baseUrl=${encodeURIComponent(cleanBase)}"
+        val reqOpts: Any = JSON.parse("{\"method\":\"DELETE\"}")
+        fetch(proxyUrl, reqOpts)
+            .then { response -> handleProxyDeleteResponse(response, cleanBase, id, onSuccess, onError) }
+            .catch { _ -> deleteRsvpDirect(cleanBase, "", id, onSuccess, onError) }
+        return
+    }
+
+    deleteRsvpDirect(cleanBase, trimmedToken, id, onSuccess, onError)
+}
+
+fun formatSubmittedTimestamp(iso: String): String {
+    if (iso.length == 0) {
+        return "Date unavailable"
+    }
+    try {
+        val d: Any = Date(iso)
+        val ts: Any = d.getTime()
+        if (isNaN(ts)) {
+            return iso
+        }
+        val opts: Any = JSON.parse("{\"month\":\"short\",\"day\":\"numeric\",\"year\":\"numeric\",\"hour\":\"numeric\",\"minute\":\"2-digit\"}")
+        return d.toLocaleString("en-US", opts)
+    } catch (e: Error) {
+        return iso
+    }
+}
+
+fun escapeCsvCell(value: String): String {
+    val escaped: String = value.replaceAll("\"", "\"\"")
+    return "\"${escaped}\""
+}
+
+fun exportRsvpsToCsv(records: List<RsvpRecord>): Boolean {
+    try {
+        var csv: String = "Full Name,Email,Status,Party Size,Additional Guests,Dietary Notes,Message,Submitted At\n"
+        for (r in records) {
+            val statusStr: String = if (r.attending) "Attending" else "Declined"
+            val guestsStr: String = r.additionalGuestNames.join("; ")
+            val row: String = escapeCsvCell(r.fullName) + "," +
+                escapeCsvCell(r.email) + "," +
+                escapeCsvCell(statusStr) + "," +
+                escapeCsvCell("${r.guestCount}") + "," +
+                escapeCsvCell(guestsStr) + "," +
+                escapeCsvCell(r.dietaryNotes) + "," +
+                escapeCsvCell(r.message) + "," +
+                escapeCsvCell(r.submittedAt) + "\n"
+            csv = csv + row
+        }
+
+        val blobOpts: Any = JSON.parse("{\"type\":\"text/csv;charset=utf-8;\"}")
+        val blob: Any = Blob(listOf(csv), blobOpts)
+        val url: String = URL.createObjectURL(blob)
+
+        val today: String = Date().toISOString().slice(0, 10)
+        val link: Any = document.createElement("a")
+        link.href = url
+        link.download = "nao-calvin-rsvps-${today}.csv"
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        URL.revokeObjectURL(url)
+        return true
+    } catch (e: Error) {
+        return false
+    }
+}
+
+fun sampleRsvpRecords(): List<RsvpRecord> {
+    return listOf(
+        RsvpRecord(
+            id = "demo-1",
+            fullName = "Kenji Hayashi",
+            email = "kenji.hayashi@example.com",
+            guestCount = 3,
+            additionalGuestNames = listOf("Yumi Hayashi", "Haruto Hayashi"),
+            attending = true,
+            dietaryNotes = "No shellfish for Yumi",
+            message = "So happy to fly in from Tokyo to celebrate with you both at Hollins House!",
+            submittedAt = "2027-02-14T19:22:00.000Z"
+        ),
+        RsvpRecord(
+            id = "demo-2",
+            fullName = "Hannah Nielson",
+            email = "hannah.nielson@example.com",
+            guestCount = 2,
+            additionalGuestNames = listOf("Marcus Chen"),
+            attending = true,
+            dietaryNotes = "Vegetarian (Marcus)",
+            message = "Counting down the days! Cannot wait for sunset views over Monterey Bay.",
+            submittedAt = "2027-02-12T04:10:00.000Z"
+        ),
+        RsvpRecord(
+            id = "demo-3",
+            fullName = "Elena Alvarez",
+            email = "elena.alvarez@example.com",
+            guestCount = 1,
+            additionalGuestNames = listOf(),
+            attending = true,
+            dietaryNotes = "Gluten-free",
+            message = "Congratulations Nao & Calvin! Song request: September by Earth, Wind & Fire.",
+            submittedAt = "2027-02-10T22:45:00.000Z"
+        ),
+        RsvpRecord(
+            id = "demo-4",
+            fullName = "David & Mei Lin",
+            email = "david.lin@example.com",
+            guestCount = 2,
+            additionalGuestNames = listOf("Mei Lin"),
+            attending = false,
+            dietaryNotes = "",
+            message = "Sending all our love from Seattle — so sorry we have a work trip that weekend!",
+            submittedAt = "2027-02-08T16:05:00.000Z"
+        ),
+        RsvpRecord(
+            id = "demo-5",
+            fullName = "Samir Patel",
+            email = "samir.patel@example.com",
+            guestCount = 1,
+            additionalGuestNames = listOf(),
+            attending = true,
+            dietaryNotes = "",
+            message = "Wouldn't miss it for the world!",
+            submittedAt = "2027-02-05T11:30:00.000Z"
+        )
+    )
+}

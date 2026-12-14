@@ -1,0 +1,113 @@
+import @jalvin/ui.Box
+import @jalvin/ui.Column
+import @jalvin/ui.Input
+import @jalvin/ui.Modifier
+import @jalvin/ui.Row
+import @jalvin/ui.Text
+import @jalvin/ui.TextStyle
+import admin.src.components.AdminHeader.AdminActionButton
+
+component fun ConnectionPanel(
+    firebaseUrl: String,
+    authToken: String,
+    isLoading: Boolean,
+    onFirebaseUrlChange: (String) -> Unit,
+    onAuthTokenChange: (String) -> Unit,
+    onSaveAndRefresh: () -> Unit,
+    onLoadDemo: () -> Unit,
+    onResetDefaults: () -> Unit,
+    onClose: () -> Unit
+) {
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("24px 26px")
+            .background("#ffffff")
+            .border("1px solid #dfcab6")
+            .borderRadius(16)
+            .boxShadow("0 12px 30px -14px rgba(60, 45, 35, 0.1)")
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), spacing = 16) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = "spaceBetween",
+                verticalAlignment = "center",
+                wrap = true,
+                spacing = 10
+            ) {
+                Column(spacing = 4) {
+                    Text(
+                        text = "Firebase Realtime Database Connection",
+                        style = TextStyle.titleLarge,
+                        color = "#2e231c",
+                        modifier = Modifier.Default
+                            .fontFamily("'Cormorant Garamond', Georgia, serif")
+                            .fontSize(24)
+                    )
+                    Text(
+                        text = "Reads /rsvps.json using the same .env Firebase config as your public RSVP form. Drop your Firebase Admin SDK private key JSON into admin/ (or repo root) to authenticate automatically with locked rules — it is gitignored and never leaves your local machine.",
+                        style = TextStyle.bodySmall,
+                        color = "#6f5d50",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .fontSize(12)
+                            .lineHeight("1.55")
+                    )
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), spacing = 14, wrap = true) {
+                Box(modifier = Modifier.flex(2).minWidth(260)) {
+                    Input(
+                        value = firebaseUrl,
+                        onValueChange = onFirebaseUrlChange,
+                        label = "Firebase RTDB Base URL",
+                        placeholder = "https://your-project-default-rtdb.firebaseio.com",
+                        type = "url",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Box(modifier = Modifier.flex(1).minWidth(220)) {
+                    Input(
+                        value = authToken,
+                        onValueChange = onAuthTokenChange,
+                        label = "Auth Token / DB Secret (Optional)",
+                        placeholder = "Leave blank if public read or add secret",
+                        type = "password",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = "spaceBetween",
+                verticalAlignment = "center",
+                wrap = true,
+                spacing = 10
+            ) {
+                Row(spacing = 8, wrap = true) {
+                    AdminActionButton(
+                        label = if (isLoading) "Connecting..." else "Save & Load RSVPs",
+                        primary = true,
+                        enabled = !isLoading,
+                        onClick = onSaveAndRefresh
+                    )
+                    AdminActionButton(
+                        label = "Preview Demo Data",
+                        onClick = onLoadDemo
+                    )
+                    AdminActionButton(
+                        label = "Reset to Defaults",
+                        onClick = onResetDefaults
+                    )
+                }
+
+                AdminActionButton(
+                    label = "Close",
+                    onClick = onClose
+                )
+            }
+        }
+    }
+}

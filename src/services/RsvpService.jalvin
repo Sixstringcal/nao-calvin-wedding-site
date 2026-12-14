@@ -1,27 +1,80 @@
-import @jalvin/runtime.*
+import @jalvin/runtime.error
 import src.models.WeddingData.RsvpPayload
+import src.services.firebaseEnv.getFirebaseRtdbUrlFromEnv
+import src.services.firebaseEnv.getFirebaseAuthTokenFromEnv
 
 const val FIREBASE_RTDB_BASE_URL: String = "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com"
 const val FIREBASE_DB_AUTH_TOKEN: String = ""
 
+fun resolvedFirebaseRtdbUrl(): String {
+    val fromEnv: String = getFirebaseRtdbUrlFromEnv()
+    if (fromEnv.length > 0) {
+        return fromEnv
+    }
+    return FIREBASE_RTDB_BASE_URL
+}
+
+fun resolvedFirebaseAuthToken(): String {
+    val fromEnv: String = getFirebaseAuthTokenFromEnv()
+    if (fromEnv.length > 0) {
+        return fromEnv
+    }
+    return FIREBASE_DB_AUTH_TOKEN
+}
+
 fun firebaseConfigured(): Boolean {
-    return !FIREBASE_RTDB_BASE_URL.contains("YOUR_PROJECT_ID")
+    val url: String = resolvedFirebaseRtdbUrl().trim()
+    if (url.length == 0) {
+        return false
+    }
+    if (url.includes("YOUR_PROJECT_ID")) {
+        return false
+    }
+    return url.startsWith("https://") || url.startsWith("http://")
+}
+
+fun normalizeRtdbUrl(url: String): String {
+    var clean: String = url.trim()
+    while (clean.endsWith("/")) {
+        clean = clean.slice(0, clean.length - 1)
+    }
+    return clean
 }
 
 fun isEmailLikelyValid(email: String): Boolean {
-    return email.contains("@") && email.contains(".")
+    return email.includes("@") && email.includes(".")
 }
 
-suspend fun submitRsvp(payload: RsvpPayload) {
+fun verifySubmitResponse(res: Any): Any {
+    if (!res.ok) {
+        error("HTTP ${res.status} ${res.statusText}")
+    }
+    return res.json()
+}
+
+fun submitRsvp(
+    payload: RsvpPayload,
+    onSuccess: () -> Unit,
+    onError: (String) -> Unit
+) {
     if (!firebaseConfigured()) {
-        error("Firebase is not configured in src/services/RsvpService.jalvin")
+        onError("Firebase is not configured. Add VITE_FIREBASE_PROJECT_ID or VITE_FIREBASE_DATABASE_URL to .env")
+        return
     }
 
-    val client = Bibi(FIREBASE_RTDB_BASE_URL) {
-        timeout(8_000)
-        headers { "Content-Type" to "application/json" }
-    }
+    val cleanBase: String = normalizeRtdbUrl(resolvedFirebaseRtdbUrl())
+    val token: String = resolvedFirebaseAuthToken().trim()
+    val authQuery: String = if (token.length > 0) "?auth=${encodeURIComponent(token)}" else ""
+    val url: String = "${cleanBase}/rsvps.json${authQuery}"
 
-    val authQuery = if (FIREBASE_DB_AUTH_TOKEN.length > 0) "?auth=${FIREBASE_DB_AUTH_TOKEN}" else ""
-    client.post("/rsvps.json${authQuery}", body = payload)
+    val reqOpts: Any = JSON.parse("{\"method\":\"POST\",\"headers\":{\"Content-Type\":\"application/json\"}}")
+    reqOpts.body = JSON.stringify(payload)
+
+    fetch(url, reqOpts)
+        .then { res -> verifySubmitResponse(res) }
+        .then { _ -> onSuccess() }
+        .catch { err ->
+            val msg: String = if (err != null && err.message != null) "${err.message}" else "Could not submit RSVP."
+            onError(msg)
+        }
 }

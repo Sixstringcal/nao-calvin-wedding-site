@@ -1,0 +1,204 @@
+import @jalvin/ui.Box
+import @jalvin/ui.Button
+import @jalvin/ui.Column
+import @jalvin/ui.Modifier
+import @jalvin/ui.Row
+import @jalvin/ui.Text
+import @jalvin/ui.TextStyle
+import @jalvin/ui.useIsHovered
+import @jalvin/ui.useMutableInteractionSource
+import src.models.WeddingData.COUPLE_NAMES
+import src.models.WeddingData.WEDDING_DATE
+
+component fun AdminActionButton(
+    label: String,
+    primary: Boolean = false,
+    active: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    val interactionSource = useMutableInteractionSource()
+    val isHovered = useIsHovered(interactionSource)
+
+    var bgColor: String = "#faf5ed"
+    if (primary) {
+        bgColor = if (isHovered && enabled) "#423227" else "#33261d"
+    } else if (active) {
+        bgColor = "#efe5d8"
+    } else if (isHovered && enabled) {
+        bgColor = "#f4ede4"
+    }
+
+    var borderColor: String = "1px solid #c9b49e"
+    if (primary) {
+        borderColor = if (isHovered && enabled) "1px solid #8e6844" else "1px solid #33261d"
+    } else if (active) {
+        borderColor = "1px solid #a8845e"
+    } else if (isHovered && enabled) {
+        borderColor = "1px solid #8e6844"
+    }
+
+    var textColor: String = "#5a4537"
+    if (primary) {
+        textColor = "#faf6f0"
+    } else if (active || isHovered) {
+        textColor = "#2e2118"
+    }
+
+    return Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .background(bgColor)
+            .border(borderColor)
+            .borderRadius(22)
+            .padding("8px 16px")
+            .hoverable(interactionSource)
+            .cursor(if (enabled) "pointer" else "default")
+    ) {
+        Text(
+            text = label,
+            style = TextStyle.labelMedium,
+            color = textColor,
+            modifier = Modifier.Default
+                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                .letterSpacing("0.1em")
+                .fontSize(11)
+                .fontWeight(500)
+        )
+    }
+}
+
+component fun AdminHeader(
+    isLoading: Boolean,
+    isDemoMode: Boolean,
+    lastUpdated: String,
+    showSettings: Boolean,
+    hasRecords: Boolean,
+    onRefresh: () -> Unit,
+    onExportCsv: () -> Unit,
+    onLoadDemo: () -> Unit,
+    onToggleSettings: () -> Unit
+) {
+    val refreshLabel: String = if (isLoading) "Refreshing..." else "↻ Refresh"
+    val settingsLabel: String = if (showSettings) "Hide Settings" else "⚙ Firebase Settings"
+    val updatedText: String = if (lastUpdated.length > 0) "Updated: ${lastUpdated}" else "Not synced yet"
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background("#faf6f0")
+            .boxShadow("0 1px 0 rgba(216, 199, 181, 0.55)")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .maxWidth(1060)
+                .margin("0 auto")
+                .padding("26px 24px 20px 24px"),
+            spacing = 16
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = "spaceBetween",
+                verticalAlignment = "center",
+                wrap = true,
+                spacing = 14
+            ) {
+                Column(spacing = 6) {
+                    Row(verticalAlignment = "center", spacing = 10, wrap = true) {
+                        Text(
+                            text = "N  ✦  C",
+                            style = TextStyle.titleSmall,
+                            color = "#a68260",
+                            modifier = Modifier.Default
+                                .fontFamily("'Cormorant Garamond', Georgia, serif")
+                                .letterSpacing("0.3em")
+                                .fontSize(13)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .background("#33261d")
+                                .borderRadius(14)
+                                .padding("3px 10px")
+                        ) {
+                            Text(
+                                text = "LOCAL ONLY • NOT DEPLOYED",
+                                style = TextStyle.labelSmall,
+                                color = "#faf6f0",
+                                modifier = Modifier.Default
+                                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                    .letterSpacing("0.12em")
+                                    .fontSize(9)
+                                    .fontWeight(600)
+                            )
+                        }
+                        if (isDemoMode) {
+                            Box(
+                                modifier = Modifier
+                                    .background("#fdf6e7")
+                                    .border("1px solid #e9d3a8")
+                                    .borderRadius(14)
+                                    .padding("3px 10px")
+                            ) {
+                                Text(
+                                    text = "DEMO DATA",
+                                    style = TextStyle.labelSmall,
+                                    color = "#7a4f16",
+                                    modifier = Modifier.Default
+                                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                        .letterSpacing("0.12em")
+                                        .fontSize(9)
+                                        .fontWeight(600)
+                                )
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = "RSVP Results Dashboard",
+                        style = TextStyle.headlineLarge,
+                        color = "#2e231c",
+                        modifier = Modifier.Default
+                            .fontFamily("'Cormorant Garamond', Georgia, serif")
+                            .fontSize(34)
+                            .letterSpacing("0.03em")
+                    )
+
+                    Text(
+                        text = "${COUPLE_NAMES}  •  ${WEDDING_DATE}  •  ${updatedText}",
+                        style = TextStyle.bodySmall,
+                        color = "#7d6b5e",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .fontSize(12)
+                    )
+                }
+
+                Row(spacing = 8, wrap = true, verticalAlignment = "center") {
+                    AdminActionButton(
+                        label = refreshLabel,
+                        primary = true,
+                        enabled = !isLoading,
+                        onClick = onRefresh
+                    )
+                    AdminActionButton(
+                        label = "↓ Export CSV",
+                        enabled = hasRecords,
+                        onClick = onExportCsv
+                    )
+                    AdminActionButton(
+                        label = "Preview Demo",
+                        active = isDemoMode,
+                        onClick = onLoadDemo
+                    )
+                    AdminActionButton(
+                        label = settingsLabel,
+                        active = showSettings,
+                        onClick = onToggleSettings
+                    )
+                }
+            }
+        }
+    }
+}

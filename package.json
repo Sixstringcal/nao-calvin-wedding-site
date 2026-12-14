@@ -5,7 +5,9 @@
   "scripts": {
     "build": "jalvin build",
     "check": "jalvin check",
+    "check:admin": "jalvin check admin/src",
     "dev": "jalvin dev",
+    "admin": "node admin/dev.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 3001"
   },
   "dependencies": {

@@ -3,3 +3,9 @@ dist/
 docs/
 .jalvin-cache/
 *.js.map
+.env
+.env.local
+.env.*.local
+*firebase-adminsdk*.json
+service-account.json
+admin/service-account.json

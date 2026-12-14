@@ -115,11 +115,7 @@ component fun CurrentPageBody(
             onRemoveAdditionalGuestName = { id -> rsvpViewModel.removeAdditionalGuestNameInput(id) },
             onDietaryNotesChange = { v -> rsvpViewModel.updateDietaryNotes(v) },
             onNoteChange = { v -> rsvpViewModel.updateNote(v) },
-            onSubmit = {
-                launch {
-                    rsvpViewModel.submit()
-                }
-            },
+            onSubmit = { rsvpViewModel.submit() },
         )
     }
 }

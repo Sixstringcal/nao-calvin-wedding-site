@@ -1,0 +1,210 @@
+import @jalvin/ui.Box
+import @jalvin/ui.Column
+import @jalvin/ui.Modifier
+import @jalvin/ui.Row
+import @jalvin/ui.Text
+import @jalvin/ui.TextStyle
+import admin.src.models.RsvpRecord.GuestRosterEntry
+import admin.src.models.RsvpRecord.RsvpRecord
+
+component fun DietarySummaryItem(record: RsvpRecord) {
+    val partyNames: String = if (record.additionalGuestNames.length > 0) "${record.fullName} + ${record.additionalGuestNames.join(", ")}" else record.fullName
+    val partySizeText: String = if (record.guestCount == 1) "1 guest" else "${record.guestCount} guests"
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("14px 16px")
+            .background("#fdf8ee")
+            .border("1px solid #ead6b0")
+            .borderRadius(12)
+    ) {
+        Column(spacing = 6) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = "spaceBetween",
+                verticalAlignment = "center",
+                wrap = true,
+                spacing = 8
+            ) {
+                Text(
+                    text = partyNames,
+                    style = TextStyle.titleSmall,
+                    color = "#2e231c",
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .fontSize(13)
+                        .fontWeight(600)
+                )
+                Text(
+                    text = partySizeText,
+                    style = TextStyle.labelSmall,
+                    color = "#8b725d",
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .fontSize(11)
+                )
+            }
+            Text(
+                text = record.dietaryNotes,
+                style = TextStyle.bodySmall,
+                color = "#633f10",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .fontSize(13)
+                    .lineHeight("1.5")
+            )
+        }
+    }
+}
+
+component fun RosterRow(entry: GuestRosterEntry) {
+    val roleLabel: String = if (entry.isPrimary) "Primary Guest" else "Guest of ${entry.partyHost}"
+    val hasDietary: Boolean = entry.dietaryNotes.length > 0
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("12px 16px")
+            .background("#fbf8f3")
+            .border("1px solid #ece0d3")
+            .borderRadius(10)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = "spaceBetween",
+            verticalAlignment = "center",
+            wrap = true,
+            spacing = 10
+        ) {
+            Column(spacing = 2) {
+                Text(
+                    text = entry.guestName,
+                    style = TextStyle.titleSmall,
+                    color = "#2e231c",
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .fontSize(14)
+                        .fontWeight(600)
+                )
+                Text(
+                    text = roleLabel,
+                    style = TextStyle.labelSmall,
+                    color = "#867264",
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .fontSize(11)
+                )
+            }
+
+            if (hasDietary) {
+                Box(
+                    modifier = Modifier
+                        .background("#fdf6e7")
+                        .border("1px solid #e9d3a8")
+                        .borderRadius(14)
+                        .padding("4px 10px")
+                ) {
+                    Text(
+                        text = "Dietary: ${entry.dietaryNotes}",
+                        style = TextStyle.labelSmall,
+                        color = "#7a4f16",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .fontSize(11)
+                    )
+                }
+            }
+        }
+    }
+}
+
+component fun GuestRosterView(
+    roster: List<GuestRosterEntry>,
+    dietaryRecords: List<RsvpRecord>
+) {
+    val noDietary: Boolean = dietaryRecords.length == 0
+    val noGuests: Boolean = roster.length == 0
+
+    return Column(modifier = Modifier.fillMaxWidth(), spacing = 20) {
+        // Caterer-ready Dietary & Allergy Summary
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding("24px 26px")
+                .background("#ffffff")
+                .border("1px solid #ebd9c8")
+                .borderRadius(16)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(), spacing = 14) {
+                Text(
+                    text = "Dietary Requirements & Allergies (${dietaryRecords.length})",
+                    style = TextStyle.headlineSmall,
+                    color = "#2e231c",
+                    modifier = Modifier.Default
+                        .fontFamily("'Cormorant Garamond', Georgia, serif")
+                        .fontSize(25)
+                )
+
+                if (noDietary) {
+                    Text(
+                        text = "No dietary notes have been reported among attending guests.",
+                        style = TextStyle.bodySmall,
+                        color = "#7d6b5e",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .fontSize(13)
+                    )
+                }
+
+                for (record in dietaryRecords) {
+                    DietarySummaryItem(record = record)
+                }
+            }
+        }
+
+        // Complete Alphabetical Attending Guest Roster
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding("24px 26px")
+                .background("#ffffff")
+                .border("1px solid #ebd9c8")
+                .borderRadius(16)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(), spacing = 12) {
+                Text(
+                    text = "Attending Guest Roster (${roster.length})",
+                    style = TextStyle.headlineSmall,
+                    color = "#2e231c",
+                    modifier = Modifier.Default
+                        .fontFamily("'Cormorant Garamond', Georgia, serif")
+                        .fontSize(25)
+                )
+                Text(
+                    text = "Alphabetical list of every individual guest across all attending parties.",
+                    style = TextStyle.bodySmall,
+                    color = "#7d6b5e",
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .fontSize(12)
+                )
+
+                if (noGuests) {
+                    Text(
+                        text = "No attending guests loaded yet.",
+                        style = TextStyle.bodySmall,
+                        color = "#7d6b5e",
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .fontSize(13)
+                    )
+                }
+
+                for (entry in roster) {
+                    RosterRow(entry = entry)
+                }
+            }
+        }
+    }
+}

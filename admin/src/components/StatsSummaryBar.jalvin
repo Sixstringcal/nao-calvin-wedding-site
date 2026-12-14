@@ -1,0 +1,99 @@
+import @jalvin/ui.Box
+import @jalvin/ui.Column
+import @jalvin/ui.Modifier
+import @jalvin/ui.Row
+import @jalvin/ui.Text
+import @jalvin/ui.TextStyle
+import admin.src.models.RsvpRecord.RsvpSummary
+
+component fun MetricCard(
+    label: String,
+    value: String,
+    subtitle: String,
+    accentColor: String,
+    tintBg: String
+) {
+    return Box(
+        modifier = Modifier
+            .flex(1)
+            .minWidth(190)
+            .padding("20px 22px")
+            .background(tintBg)
+            .border("1px solid #ebd9c8")
+            .borderRadius(14)
+            .boxShadow("0 8px 24px -14px rgba(60, 45, 35, 0.08)")
+    ) {
+        Column(spacing = 6) {
+            Text(
+                text = label.toUpperCase(),
+                style = TextStyle.labelSmall,
+                color = "#8b725d",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .letterSpacing("0.16em")
+                    .fontSize(10)
+                    .fontWeight(600)
+            )
+            Text(
+                text = value,
+                style = TextStyle.displaySmall,
+                color = accentColor,
+                modifier = Modifier.Default
+                    .fontFamily("'Cormorant Garamond', Georgia, serif")
+                    .fontSize(40)
+                    .fontWeight(600)
+                    .lineHeight("1.1")
+            )
+            Text(
+                text = subtitle,
+                style = TextStyle.bodySmall,
+                color = "#776558",
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .fontSize(12)
+            )
+        }
+    }
+}
+
+component fun StatsSummaryBar(summary: RsvpSummary) {
+    val headcountSub: String = "Across ${summary.attendingParties} attending ${if (summary.attendingParties == 1) "party" else "parties"}"
+    val responsesSub: String = "${summary.totalResponses} total ${if (summary.totalResponses == 1) "submission" else "submissions"}"
+    val declinedSub: String = "${summary.totalDeclinedGuests} ${if (summary.totalDeclinedGuests == 1) "person" else "people"} unable to attend"
+    val dietarySub: String = "${if (summary.dietaryNotesCount == 1) "Party" else "Parties"} with allergies or notes"
+
+    return Row(
+        modifier = Modifier.fillMaxWidth(),
+        spacing = 14,
+        wrap = true
+    ) {
+        MetricCard(
+            label = "Attending Headcount",
+            value = "${summary.totalAttendingGuests}",
+            subtitle = headcountSub,
+            accentColor = "#2c5e3b",
+            tintBg = "#ffffff"
+        )
+        MetricCard(
+            label = "Attending Parties",
+            value = "${summary.attendingParties}",
+            subtitle = responsesSub,
+            accentColor = "#2e231c",
+            tintBg = "#ffffff"
+        )
+        MetricCard(
+            label = "Declined",
+            value = "${summary.declinedParties}",
+            subtitle = declinedSub,
+            accentColor = "#8e3b3b",
+            tintBg = "#ffffff"
+        )
+        MetricCard(
+            label = "Dietary Notes",
+            value = "${summary.dietaryNotesCount}",
+            subtitle = dietarySub,
+            accentColor = "#7a4f16",
+            tintBg = "#ffffff"
+        )
+    }
+}
