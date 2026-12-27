@@ -2,32 +2,25 @@ import @jalvin/ui.Box
 import @jalvin/ui.Column
 import @jalvin/ui.Row
 import @jalvin/ui.Text
-import @jalvin/ui.Image
 import @jalvin/ui.Modifier
 import @jalvin/ui.TextStyle
-import @jalvin/ui.useMutableInteractionSource
-import @jalvin/ui.useIsHovered
 import src.models.WeddingData.COUPLE_NAMES
-import src.models.WeddingData.WEDDING_DATE
 import src.constants.strings.Res
 
 import @jalvin/ui.Card
 
 component fun NavChip(label: String, pageKey: String, selectedPage: String, onSelect: (String) -> Unit) {
-    val interactionSource = useMutableInteractionSource()
-    val isHovered = useIsHovered(interactionSource)
     val isSelected = selectedPage == pageKey
 
     return Card(
         modifier = Modifier
             .padding("7px 18px")
-            .background(if (isSelected) "#eef2eb" else if (isHovered) "rgba(238, 242, 235, 0.55)" else "transparent")
+            .background(if (isSelected) "#eef2eb" else "transparent")
             .border(if (isSelected) "1px solid #d4dfd0" else "1px solid transparent")
             .borderRadius(24)
             .boxShadow("none")
             .cursor("pointer")
-            .hoverable(interactionSource)
-            .className("nav-chip"),
+            .className(if (isSelected) "nav-chip nav-chip-selected" else "nav-chip"),
         elevation = 0,
         outlined = false,
         onClick = { onSelect(pageKey) }
@@ -45,7 +38,7 @@ component fun NavChip(label: String, pageKey: String, selectedPage: String, onSe
                     .letterSpacing("0.16em")
                     .fontSize(11)
                     .fontWeight(if (isSelected) 600 else 500),
-                color = if (isSelected) "#3f503b" else if (isHovered) "#4a382b" else "#7d6b5e",
+                color = if (isSelected) "#3f503b" else "#7d6b5e",
             )
         }
     }
