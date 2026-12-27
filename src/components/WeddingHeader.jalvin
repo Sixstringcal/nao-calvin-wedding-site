@@ -2,6 +2,7 @@ import @jalvin/ui.Box
 import @jalvin/ui.Column
 import @jalvin/ui.Row
 import @jalvin/ui.Text
+import @jalvin/ui.Image
 import @jalvin/ui.Modifier
 import @jalvin/ui.TextStyle
 import @jalvin/ui.useMutableInteractionSource
@@ -19,10 +20,10 @@ component fun NavChip(label: String, pageKey: String, selectedPage: String, onSe
 
     return Card(
         modifier = Modifier
-            .padding("4px 14px")
-            .background("transparent")
-            .border("none")
-            .borderRadius(0)
+            .padding("7px 18px")
+            .background(if (isSelected) "#eef2eb" else if (isHovered) "rgba(238, 242, 235, 0.55)" else "transparent")
+            .border(if (isSelected) "1px solid #d4dfd0" else "1px solid transparent")
+            .borderRadius(24)
             .boxShadow("none")
             .cursor("pointer")
             .hoverable(interactionSource),
@@ -32,7 +33,7 @@ component fun NavChip(label: String, pageKey: String, selectedPage: String, onSe
     ) {
         Column(
             modifier = Modifier.Default,
-            spacing = 6,
+            spacing = 4,
             horizontalAlignment = "center"
         ) {
             Text(
@@ -41,25 +42,18 @@ component fun NavChip(label: String, pageKey: String, selectedPage: String, onSe
                 modifier = Modifier.Default
                     .fontFamily("'Montserrat', -apple-system, sans-serif")
                     .letterSpacing("0.16em")
-                    .fontSize(12)
-                    .fontWeight(if (isSelected) 600 else 400),
-                color = if (isSelected) "#34261e" else if (isHovered) "#5c4333" else "#857365",
+                    .fontSize(11)
+                    .fontWeight(if (isSelected) 600 else 500),
+                color = if (isSelected) "#3f503b" else if (isHovered) "#4a382b" else "#7d6b5e",
             )
-            Box(
-                modifier = Modifier
-                    .width(if (isSelected) 28 else if (isHovered) 16 else 0)
-                    .height("1.5px")
-                    .background(if (isSelected) "#b28a64" else if (isHovered) "#d8c3b0" else "transparent")
-                    .transition("all 0.25s ease")
-            ) {}
         }
     }
 }
 
 component fun NavBar(selectedPage: String, onSelect: (String) -> Unit) {
     return Row(
-        modifier = Modifier.fillMaxWidth().marginTop(12),
-        spacing = 4,
+        modifier = Modifier.fillMaxWidth().marginTop(14),
+        spacing = 8,
         wrap = true,
         horizontalArrangement = "center",
     ) {
@@ -74,28 +68,29 @@ component fun WeddingHeader(selectedPage: String, onSelect: (String) -> Unit) {
     return Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background("#faf6f0")
-            .border("none")
-            .boxShadow("0 1px 0 rgba(216, 199, 181, 0.45)")
+            .className("header-backdrop")
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .maxWidth(960)
                 .margin("0 auto")
-                .padding("36px 24px 20px 24px"),
-            spacing = 10,
+                .padding("20px 24px 22px 24px"),
+            spacing = 8,
             horizontalAlignment = "center",
         ) {
-            Text(
-                text = "N  ✦  C",
-                style = TextStyle.titleSmall,
-                modifier = Modifier.Default
-                    .fontFamily("'Cormorant Garamond', Georgia, serif")
-                    .letterSpacing("0.35em")
-                    .textAlign("center"),
-                color = "#a68260",
-            )
+            Box(modifier = Modifier.className("monogram-wreath")) {
+                Text(
+                    text = "N & C",
+                    style = TextStyle.titleMedium,
+                    modifier = Modifier.Default
+                        .fontFamily("'Cormorant Garamond', Georgia, serif")
+                        .fontWeight(500)
+                        .textAlign("center")
+                        .className("monogram-text"),
+                    color = "#43543e",
+                )
+            }
 
             Text(
                 text = COUPLE_NAMES,
@@ -103,26 +98,28 @@ component fun WeddingHeader(selectedPage: String, onSelect: (String) -> Unit) {
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
                     .letterSpacing("0.04em")
+                    .fontWeight(500)
                     .textAlign("center"),
-                color = "#2e231c",
+                color = "#2a1e17",
             )
 
             Row(
                 verticalAlignment = "center",
-                spacing = 10
+                spacing = 12
             ) {
-                Box(modifier = Modifier.width(32).height("1px").background("#dfcebe")) {}
+                Box(modifier = Modifier.width(36).height("1px").background("#d9c6b0")) {}
                 Text(
                     text = "${WEDDING_DATE.toUpperCase()}  •  ${Res.HEADER_LOCATION.toUpperCase()}",
                     style = TextStyle.titleSmall,
                     modifier = Modifier.Default
                         .fontFamily("'Montserrat', -apple-system, sans-serif")
-                        .letterSpacing("0.2em")
+                        .letterSpacing("0.22em")
                         .fontSize(11)
+                        .fontWeight(500)
                         .textAlign("center"),
-                    color = "#7d6b5e",
+                    color = "#7a685b",
                 )
-                Box(modifier = Modifier.width(32).height("1px").background("#dfcebe")) {}
+                Box(modifier = Modifier.width(36).height("1px").background("#d9c6b0")) {}
             }
 
             NavBar(selectedPage = selectedPage, onSelect = onSelect)

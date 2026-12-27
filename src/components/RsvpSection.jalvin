@@ -5,6 +5,7 @@ import @jalvin/ui.Card
 import @jalvin/ui.Column
 import @jalvin/ui.Row
 import @jalvin/ui.Text
+import @jalvin/ui.Image
 import @jalvin/ui.Input
 import @jalvin/ui.TextArea
 import @jalvin/ui.Button
@@ -167,8 +168,8 @@ component fun Under18Toggle(checked: Boolean, onToggle: (Boolean) -> Unit) {
         elevation = 0,
         outlined = false,
         modifier = Modifier
-            .background(if (checked) "#f4ede4" else if (isHovered) "#faf5ed" else "transparent")
-            .border(if (checked) "1px solid #a8845e" else if (isHovered) "1px solid #c9b49e" else "1px solid #e2d1be")
+            .background(if (checked) "#eef2eb" else if (isHovered) "#f5f7f3" else "transparent")
+            .border(if (checked) "1px solid #8b9c82" else if (isHovered) "1px solid #c9b49e" else "1px solid #e2d1be")
             .borderRadius(20)
             .padding("6px 12px")
             .hoverable(interactionSource)
@@ -180,8 +181,8 @@ component fun Under18Toggle(checked: Boolean, onToggle: (Boolean) -> Unit) {
                     .width(15)
                     .height(15)
                     .borderRadius(4)
-                    .border(if (checked) "1px solid #33261d" else "1px solid #b8a089")
-                    .background(if (checked) "#33261d" else "#ffffff")
+                    .border(if (checked) "1px solid #4c5e47" else "1px solid #b8a089")
+                    .background(if (checked) "#4c5e47" else "#ffffff")
             ) {
                 if (checked) {
                     Text(
@@ -210,9 +211,97 @@ component fun Under18Toggle(checked: Boolean, onToggle: (Boolean) -> Unit) {
     }
 }
 
+component fun AttendanceOptionButton(
+    label: String,
+    selected: Boolean,
+    isDecline: Boolean = false,
+    onClick: () -> Unit
+) {
+    val interactionSource = useMutableInteractionSource()
+    val isHovered = useIsHovered(interactionSource)
+
+    var bgColor: String = "#ffffff"
+    if (selected) {
+        bgColor = if (isDecline) "#f8efee" else "#eef2eb"
+    } else if (isHovered) {
+        bgColor = "#faf6f0"
+    }
+
+    var borderColor: String = "1px solid #e4d4c1"
+    if (selected) {
+        borderColor = if (isDecline) "1.5px solid #b88a86" else "1.5px solid #6e7f68"
+    } else if (isHovered) {
+        borderColor = "1px solid #c9b49e"
+    }
+
+    var dotBg: String = "#ffffff"
+    if (selected) {
+        dotBg = if (isDecline) "#9a5d58" else "#4c5e47"
+    }
+
+    var dotBorder: String = "1px solid #c4b09b"
+    if (selected) {
+        dotBorder = if (isDecline) "1px solid #9a5d58" else "1px solid #4c5e47"
+    }
+
+    var textColor: String = "#5e4c3f"
+    if (selected) {
+        textColor = if (isDecline) "#6e3c38" else "#344730"
+    }
+
+    return Card(
+        onClick = onClick,
+        elevation = 0,
+        outlined = false,
+        modifier = Modifier
+            .flex(1)
+            .minWidth(200)
+            .background(bgColor)
+            .border(borderColor)
+            .borderRadius(12)
+            .padding("13px 16px")
+            .hoverable(interactionSource)
+            .cursor("pointer")
+    ) {
+        Row(verticalAlignment = "center", spacing = 10) {
+            Box(
+                modifier = Modifier
+                    .width(16)
+                    .height(16)
+                    .borderRadius(8)
+                    .border(dotBorder)
+                    .background(dotBg)
+            ) {
+                if (selected) {
+                    Text(
+                        text = "✓",
+                        color = "#ffffff",
+                        style = TextStyle.labelSmall,
+                        modifier = Modifier.Default
+                            .fontSize(10)
+                            .lineHeight("14px")
+                            .textAlign("center")
+                            .fillMaxWidth()
+                    )
+                }
+            }
+            Text(
+                text = label,
+                color = textColor,
+                style = TextStyle.bodyMedium,
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .fontSize(13)
+                    .fontWeight(if (selected) 600 else 500)
+            )
+        }
+    }
+}
+
 component fun RsvpSection(
     fullName: String,
     email: String,
+    attending: Boolean = true,
     isUnder18: Boolean = false,
     age: String = "",
     additionalGuestNames: List<AdditionalGuestInput> = listOf(),
@@ -223,6 +312,7 @@ component fun RsvpSection(
     statusColor: Color,
     onFullNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
+    onAttendingChange: (Boolean) -> Unit,
     onUnder18Change: (Boolean) -> Unit,
     onAgeChange: (String) -> Unit,
     onAddAdditionalGuestName: () -> Unit,
@@ -245,11 +335,9 @@ component fun RsvpSection(
                 .fillMaxWidth()
                 .maxWidth(720)
                 .margin("0 auto")
-                .padding("44px 36px")
-                .background("#ffffff")
-                .border("1px solid #ebd9c8")
-                .borderRadius(20)
-                .boxShadow("0 16px 40px -15px rgba(60, 45, 35, 0.08)")
+                .padding("48px 40px")
+                .borderRadius(22)
+                .className("invitation-frame")
         ) {
             Column(modifier = Modifier.fillMaxWidth(), spacing = 22) {
                 // Header of the RSVP Invitation Card
@@ -258,21 +346,34 @@ component fun RsvpSection(
                     spacing = 8,
                     horizontalAlignment = "center"
                 ) {
+                    Image(
+                        src = "decor/floral-garland.png",
+                        alt = "",
+                        contentScale = "fit",
+                        modifier = Modifier
+                            .width(260)
+                            .height(84)
+                            .margin("-10px 0 -4px 0")
+                            .className("floral-multiply")
+                    )
+
                     Text(
                         text = "R.S.V.P.",
                         style = TextStyle.displaySmall,
                         modifier = Modifier.Default
                             .fontFamily("'Cormorant Garamond', Georgia, serif")
                             .letterSpacing("0.18em")
+                            .fontWeight(500)
                             .textAlign("center"),
                         color = "#2e2118"
                     )
 
-                    Row(verticalAlignment = "center", spacing = 12, modifier = Modifier.margin("4px 0")) {
-                        Box(modifier = Modifier.width(36).height("1px").background("#dccbb9")) {}
-                        Text(text = "✦", style = TextStyle.bodySmall, color = "#b28a64", modifier = Modifier.Default.fontSize(10))
-                        Box(modifier = Modifier.width(36).height("1px").background("#dccbb9")) {}
-                    }
+                    Image(
+                        src = "decor/botanical-divider.svg",
+                        alt = "",
+                        contentScale = "fit",
+                        modifier = Modifier.width(190).height(22).margin("0 0 2px 0")
+                    )
 
                     Text(
                         text = Res.RSVP_RESPOND_BY,
@@ -286,6 +387,37 @@ component fun RsvpSection(
                     )
                 }
 
+                // Attendance Choice
+                Column(modifier = Modifier.fillMaxWidth(), spacing = 10) {
+                    Text(
+                        text = Res.RSVP_ATTENDANCE_LABEL.toUpperCase(),
+                        style = TextStyle.labelSmall,
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .letterSpacing("0.16em")
+                            .fontSize(11),
+                        color = "#8b725d"
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        spacing = 12,
+                        wrap = true
+                    ) {
+                        AttendanceOptionButton(
+                            label = Res.RSVP_ATTENDING_YES,
+                            selected = attending,
+                            isDecline = false,
+                            onClick = { onAttendingChange(true) }
+                        )
+                        AttendanceOptionButton(
+                            label = Res.RSVP_ATTENDING_NO,
+                            selected = !attending,
+                            isDecline = true,
+                            onClick = { onAttendingChange(false) }
+                        )
+                    }
+                }
+
                 // Guest Details Inputs
                 Column(modifier = Modifier.fillMaxWidth(), spacing = 16) {
                     Column(modifier = Modifier.fillMaxWidth(), spacing = 10) {
@@ -297,21 +429,23 @@ component fun RsvpSection(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            spacing = 12,
-                            verticalAlignment = "center",
-                            wrap = true
-                        ) {
-                            Under18Toggle(
-                                checked = isUnder18,
-                                onToggle = onUnder18Change
-                            )
-                            if (isUnder18) {
-                                AgeInputRow(
-                                    age = age,
-                                    onAgeChange = onAgeChange
+                        if (attending) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                spacing = 12,
+                                verticalAlignment = "center",
+                                wrap = true
+                            ) {
+                                Under18Toggle(
+                                    checked = isUnder18,
+                                    onToggle = onUnder18Change
                                 )
+                                if (isUnder18) {
+                                    AgeInputRow(
+                                        age = age,
+                                        onAgeChange = onAgeChange
+                                    )
+                                }
                             }
                         }
                     }
@@ -326,82 +460,84 @@ component fun RsvpSection(
                     )
                 }
 
-                // Additional Guests Section
-                Column(modifier = Modifier.fillMaxWidth(), spacing = 12) {
-                    Column(modifier = Modifier.fillMaxWidth(), spacing = 4) {
-                        Text(
-                            text = Res.RSVP_ADDITIONAL_GUESTS_TITLE.toUpperCase(),
-                            style = TextStyle.labelSmall,
-                            modifier = Modifier.Default
-                                .fontFamily("'Montserrat', -apple-system, sans-serif")
-                                .letterSpacing("0.18em")
-                                .fontSize(11),
-                            color = "#8b725d"
-                        )
-                        Text(
-                            text = Res.RSVP_AGE_NOTE,
-                            style = TextStyle.bodySmall,
-                            modifier = Modifier.Default
-                                .fontFamily("'Montserrat', -apple-system, sans-serif")
-                                .fontSize(12)
-                                .lineHeight("1.5"),
-                            color = "#7a6759"
-                        )
-                    }
+                if (attending) {
+                    // Additional Guests Section
+                    Column(modifier = Modifier.fillMaxWidth(), spacing = 12) {
+                        Column(modifier = Modifier.fillMaxWidth(), spacing = 4) {
+                            Text(
+                                text = Res.RSVP_ADDITIONAL_GUESTS_TITLE.toUpperCase(),
+                                style = TextStyle.labelSmall,
+                                modifier = Modifier.Default
+                                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                    .letterSpacing("0.18em")
+                                    .fontSize(11),
+                                color = "#8b725d"
+                            )
+                            Text(
+                                text = Res.RSVP_AGE_NOTE,
+                                style = TextStyle.bodySmall,
+                                modifier = Modifier.Default
+                                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                    .fontSize(12)
+                                    .lineHeight("1.5"),
+                                color = "#7a6759"
+                            )
+                        }
 
-                    for (guest in additionalGuestNames) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding("12px 14px")
-                                .background("#fbf8f3")
-                                .border("1px solid #f0e4d6")
-                                .borderRadius(12)
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth(), spacing = 10) {
-                                Row(modifier = Modifier.fillMaxWidth(), spacing = 12, verticalAlignment = "center") {
-                                    Input(
-                                        value = guest.name,
-                                        onValueChange = { v -> onAdditionalGuestNameChange(guest.id, v) },
-                                        placeholder = Res.RSVP_GUEST_NAME_PLACEHOLDER,
-                                        modifier = Modifier.flex(1)
-                                    )
-                                    RemoveGuestButton(onClick = { onRemoveAdditionalGuestName(guest.id) })
-                                }
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    spacing = 12,
-                                    verticalAlignment = "center",
-                                    wrap = true
-                                ) {
-                                    Under18Toggle(
-                                        checked = guest.isUnder18,
-                                        onToggle = { checked -> onAdditionalGuestUnder18Change(guest.id, checked) }
-                                    )
-                                    if (guest.isUnder18) {
-                                        AgeInputRow(
-                                            age = guest.age,
-                                            onAgeChange = { v -> onAdditionalGuestAgeChange(guest.id, v) }
+                        for (guest in additionalGuestNames) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding("12px 14px")
+                                    .background("#fbf8f3")
+                                    .border("1px solid #f0e4d6")
+                                    .borderRadius(12)
+                            ) {
+                                Column(modifier = Modifier.fillMaxWidth(), spacing = 10) {
+                                    Row(modifier = Modifier.fillMaxWidth(), spacing = 12, verticalAlignment = "center") {
+                                        Input(
+                                            value = guest.name,
+                                            onValueChange = { v -> onAdditionalGuestNameChange(guest.id, v) },
+                                            placeholder = Res.RSVP_GUEST_NAME_PLACEHOLDER,
+                                            modifier = Modifier.flex(1)
                                         )
+                                        RemoveGuestButton(onClick = { onRemoveAdditionalGuestName(guest.id) })
+                                    }
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        spacing = 12,
+                                        verticalAlignment = "center",
+                                        wrap = true
+                                    ) {
+                                        Under18Toggle(
+                                            checked = guest.isUnder18,
+                                            onToggle = { checked -> onAdditionalGuestUnder18Change(guest.id, checked) }
+                                        )
+                                        if (guest.isUnder18) {
+                                            AgeInputRow(
+                                                age = guest.age,
+                                                onAgeChange = { v -> onAdditionalGuestAgeChange(guest.id, v) }
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
+
+                        AddGuestButton(onClick = onAddAdditionalGuestName)
                     }
 
-                    AddGuestButton(onClick = onAddAdditionalGuestName)
+                    // Dietary Notes
+                    TextArea(
+                        value = dietaryNotes,
+                        onValueChange = { v -> onDietaryNotesChange(v) },
+                        label = Res.RSVP_DIETARY_LABEL,
+                        placeholder = Res.RSVP_DIETARY_PLACEHOLDER,
+                        rows = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
-
-                // Dietary Notes
-                TextArea(
-                    value = dietaryNotes,
-                    onValueChange = { v -> onDietaryNotesChange(v) },
-                    label = Res.RSVP_DIETARY_LABEL,
-                    placeholder = Res.RSVP_DIETARY_PLACEHOLDER,
-                    rows = 3,
-                    modifier = Modifier.fillMaxWidth()
-                )
 
                 // Message for the Couple
                 TextArea(

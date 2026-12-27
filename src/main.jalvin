@@ -1,5 +1,4 @@
 import @jalvin/runtime.*
-import @jalvin/ui.Scaffold
 import @jalvin/ui.Column
 import @jalvin/ui.Modifier
 import @jalvin/ui.Box
@@ -26,13 +25,316 @@ fun injectStyles() {
                 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap');
 
                 html, body {
-                    background-color: #faf6f0 !important;
+                    height: auto !important;
+                    min-height: 100% !important;
+                    background-color: #f9f5ee !important;
+                    background-image:
+                        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(235, 224, 206, 0.55) 0%, rgba(249, 245, 238, 0) 65%),
+                        radial-gradient(ellipse 60% 45% at 15% 35%, rgba(139, 156, 130, 0.08) 0%, rgba(249, 245, 238, 0) 70%),
+                        radial-gradient(ellipse 60% 45% at 85% 65%, rgba(185, 150, 111, 0.09) 0%, rgba(249, 245, 238, 0) 70%) !important;
+                    background-attachment: fixed !important;
                     color: #2e231c;
                     font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                     -webkit-font-smoothing: antialiased;
                     -moz-osx-font-smoothing: grayscale;
                     scroll-behavior: smooth;
                     line-height: 1.6;
+                }
+
+                @keyframes weddingFadeUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(8px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                .page-fade {
+                    animation: weddingFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+                }
+
+                .header-backdrop {
+                    position: relative !important;
+                    overflow: hidden !important;
+                    background: linear-gradient(180deg, #fdfbf7 0%, #f7f1e7 100%) !important;
+                    border-bottom: 1px solid #e2d3c0 !important;
+                    box-shadow: 0 4px 24px -10px rgba(60, 45, 35, 0.08), inset 0 -3px 0 #faf6f0, inset 0 -4px 0 rgba(185, 150, 111, 0.28) !important;
+                }
+
+                .header-backdrop::before,
+                .header-backdrop::after {
+                    content: "" !important;
+                    position: absolute !important;
+                    top: -10px !important;
+                    width: 240px !important;
+                    height: 240px !important;
+                    background-image: url('/decor/floral-corner.png') !important;
+                    background-size: contain !important;
+                    background-repeat: no-repeat !important;
+                    opacity: 0.85 !important;
+                    pointer-events: none !important;
+                    z-index: 0 !important;
+                }
+
+                .header-backdrop::before {
+                    left: -10px !important;
+                }
+
+                .header-backdrop::after {
+                    right: -10px !important;
+                    transform: scaleX(-1) !important;
+                }
+
+                .header-backdrop > * {
+                    position: relative !important;
+                    z-index: 1 !important;
+                }
+
+                .floral-multiply {
+                    pointer-events: none !important;
+                    user-select: none !important;
+                }
+
+                .monogram-wreath {
+                    position: relative !important;
+                    width: 132px !important;
+                    height: 132px !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                }
+
+                .monogram-text {
+                    font-size: 16px !important;
+                    letter-spacing: 0.08em !important;
+                    line-height: 1 !important;
+                    white-space: nowrap !important;
+                }
+
+                .monogram-wreath::before {
+                    content: "" !important;
+                    position: absolute !important;
+                    inset: 0 !important;
+                    background-image: url('/decor/floral-wreath.png') !important;
+                    background-size: contain !important;
+                    background-repeat: no-repeat !important;
+                    background-position: center !important;
+                    pointer-events: none !important;
+                }
+
+                .monogram-wreath > * {
+                    position: relative !important;
+                    z-index: 1 !important;
+                }
+
+                .invitation-frame {
+                    position: relative !important;
+                    overflow: hidden !important;
+                    background: linear-gradient(180deg, #ffffff 0%, #fdfbf8 100%) !important;
+                    border: 1px solid #e4d4c1 !important;
+                    box-shadow:
+                        inset 0 0 0 7px #ffffff,
+                        inset 0 0 0 8px rgba(185, 150, 111, 0.34),
+                        0 24px 48px -20px rgba(56, 42, 30, 0.12) !important;
+                }
+
+                .invitation-frame::before,
+                .invitation-frame::after {
+                    content: "" !important;
+                    position: absolute !important;
+                    width: 195px !important;
+                    height: 195px !important;
+                    background-image: url('/decor/floral-corner.png') !important;
+                    background-size: contain !important;
+                    background-repeat: no-repeat !important;
+                    opacity: 0.85 !important;
+                    pointer-events: none !important;
+                    z-index: 0 !important;
+                }
+
+                .invitation-frame::before {
+                    top: 6px !important;
+                    left: 6px !important;
+                }
+
+                .invitation-frame::after {
+                    bottom: 6px !important;
+                    right: 6px !important;
+                    transform: scale(-1, -1) !important;
+                }
+
+                .invitation-frame > * {
+                    position: relative !important;
+                    z-index: 1 !important;
+                }
+
+                .editorial-card {
+                    position: relative !important;
+                    overflow: hidden !important;
+                    background: linear-gradient(180deg, #ffffff 0%, #fdfaf5 100%) !important;
+                    border: 1px solid #e6d7c5 !important;
+                    box-shadow: 0 14px 32px -16px rgba(56, 42, 30, 0.1) !important;
+                    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+                }
+
+                .editorial-card::after {
+                    content: "" !important;
+                    position: absolute !important;
+                    bottom: -8px !important;
+                    right: -8px !important;
+                    width: 120px !important;
+                    height: 120px !important;
+                    background-image: url('/decor/floral-corner.png') !important;
+                    background-size: contain !important;
+                    background-repeat: no-repeat !important;
+                    transform: scale(-1, -1) !important;
+                    opacity: 0.42 !important;
+                    pointer-events: none !important;
+                    z-index: 0 !important;
+                }
+
+                .editorial-card > * {
+                    position: relative !important;
+                    z-index: 1 !important;
+                }
+
+                .editorial-card:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 20px 38px -16px rgba(56, 42, 30, 0.14) !important;
+                    border-color: #d6bfa5 !important;
+                }
+
+                .hero-photo-frame {
+                    position: relative !important;
+                    background: #ffffff !important;
+                    border: 1px solid #e4d4c1 !important;
+                    box-shadow:
+                        inset 0 0 0 5px #ffffff,
+                        inset 0 0 0 6px rgba(185, 150, 111, 0.32),
+                        0 26px 52px -18px rgba(50, 36, 26, 0.16) !important;
+                }
+
+                .hero-photo-frame::before,
+                .hero-photo-frame::after {
+                    content: "" !important;
+                    position: absolute !important;
+                    width: 165px !important;
+                    height: 165px !important;
+                    background-image: url('/decor/floral-corner.png') !important;
+                    background-size: contain !important;
+                    background-repeat: no-repeat !important;
+                    opacity: 0.94 !important;
+                    pointer-events: none !important;
+                    z-index: 2 !important;
+                }
+
+                .hero-photo-frame::before {
+                    top: -22px !important;
+                    left: -22px !important;
+                }
+
+                .hero-photo-frame::after {
+                    bottom: -22px !important;
+                    right: -22px !important;
+                    transform: scale(-1, -1) !important;
+                }
+
+                .footer-backdrop {
+                    position: relative !important;
+                    overflow: hidden !important;
+                    background: linear-gradient(180deg, rgba(245, 239, 230, 0.25) 0%, rgba(241, 234, 223, 0.92) 100%) !important;
+                    border-top: 1px solid rgba(216, 199, 181, 0.7) !important;
+                }
+
+                .footer-backdrop::before,
+                .footer-backdrop::after {
+                    content: "" !important;
+                    position: absolute !important;
+                    bottom: -12px !important;
+                    width: 210px !important;
+                    height: 210px !important;
+                    background-image: url('/decor/floral-corner.png') !important;
+                    background-size: contain !important;
+                    background-repeat: no-repeat !important;
+                    opacity: 0.75 !important;
+                    pointer-events: none !important;
+                    z-index: 0 !important;
+                }
+
+                .footer-backdrop::before {
+                    left: -10px !important;
+                    transform: scaleY(-1) !important;
+                }
+
+                .footer-backdrop::after {
+                    right: -10px !important;
+                    transform: scale(-1, -1) !important;
+                }
+
+                .footer-backdrop > * {
+                    position: relative !important;
+                    z-index: 1 !important;
+                }
+
+                #root {
+                    height: auto !important;
+                    min-height: 100% !important;
+                }
+
+                @media (max-width: 640px) {
+                    .monogram-wreath {
+                        width: 100px !important;
+                        height: 100px !important;
+                    }
+                    .monogram-text {
+                        font-size: 13px !important;
+                        letter-spacing: 0.06em !important;
+                    }
+                    .header-backdrop::before,
+                    .header-backdrop::after {
+                        width: 135px !important;
+                        height: 135px !important;
+                        opacity: 0.55 !important;
+                    }
+                    .invitation-frame::before,
+                    .invitation-frame::after {
+                        width: 120px !important;
+                        height: 120px !important;
+                        opacity: 0.55 !important;
+                    }
+                    .hero-photo-frame::before,
+                    .hero-photo-frame::after {
+                        width: 115px !important;
+                        height: 115px !important;
+                        top: -12px !important;
+                        left: -12px !important;
+                    }
+                    .hero-photo-frame::after {
+                        top: auto !important;
+                        left: auto !important;
+                        bottom: -12px !important;
+                        right: -12px !important;
+                    }
+                    .footer-backdrop::before,
+                    .footer-backdrop::after {
+                        width: 130px !important;
+                        height: 130px !important;
+                        opacity: 0.45 !important;
+                    }
+                }
+
+                .countdown-tile {
+                    background: linear-gradient(180deg, #ffffff 0%, #faf6f0 100%) !important;
+                    border: 1px solid #e5d6c4 !important;
+                    box-shadow: 0 10px 24px -14px rgba(56, 42, 30, 0.12), inset 0 1px 0 #ffffff !important;
+                }
+
+                .sage-pill {
+                    background-color: #eef2eb !important;
+                    border: 1px solid #d4dfd0 !important;
                 }
 
                 ::selection {
@@ -88,6 +390,16 @@ fun injectStyles() {
     } catch (e: Any) {}
 }
 
+fun scrollToPageTop() {
+    try {
+        val mainEl: Any = document.querySelector("main")
+        if (mainEl != null) {
+            mainEl.scrollTop = 0
+        }
+        window.scrollTo(0, 0)
+    } catch (e: Any) {}
+}
+
 fun main() {
     injectStyles()
     println("Wedding app loaded")
@@ -114,6 +426,7 @@ component fun CurrentPageBody(
         else -> RsvpSection(
             fullName = fullName,
             email = email,
+            attending = attending,
             isUnder18 = isUnder18,
             age = age,
             additionalGuestNames = additionalGuestNames,
@@ -124,6 +437,7 @@ component fun CurrentPageBody(
             statusColor = statusColor,
             onFullNameChange = { v -> rsvpViewModel.updateFullName(v) },
             onEmailChange = { v -> rsvpViewModel.updateEmail(v) },
+            onAttendingChange = { v -> rsvpViewModel.updateAttending(v) },
             onUnder18Change = { v -> rsvpViewModel.updateUnder18(v) },
             onAgeChange = { v -> rsvpViewModel.updateAge(v) },
             onAddAdditionalGuestName = { rsvpViewModel.addAdditionalGuestNameInput() },
@@ -153,15 +467,22 @@ component fun WeddingApp() {
     val statusText: String = collectAsState(rsvpViewModel.statusText)
     val statusColor: Color = collectAsState(rsvpViewModel.statusColor)
 
-    return Scaffold(
-        modifier = Modifier.fillMaxSize().background("#faf6f0"),
-        topBar = WeddingHeader(selectedPage = currentPage.value, onSelect = { page -> currentPage.value = page }),
+    return Column(
+        modifier = Modifier.fillMaxWidth().minHeight("100vh").background("transparent"),
+        spacing = 0
     ) {
+        WeddingHeader(
+            selectedPage = currentPage.value,
+            onSelect = { page ->
+                currentPage.value = page
+                scrollToPageTop()
+            }
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding("28px 20px 48px 20px")
-                .background("#faf6f0")
+                .padding("28px 20px 0 20px")
+                .background("transparent")
         ) {
             Column(
                 modifier = Modifier
@@ -170,20 +491,22 @@ component fun WeddingApp() {
                     .margin("0 auto"),
                 spacing = 24
             ) {
-                CurrentPageBody(
-                    page = currentPage.value,
-                    fullName = fullName,
-                    email = email,
-                    isUnder18 = isUnder18,
-                    age = age,
-                    additionalGuestNames = additionalGuestNames,
-                    attending = attending,
-                    dietaryNotes = dietaryNotes,
-                    note = note,
-                    isSubmitting = isSubmitting,
-                    statusText = statusText,
-                    statusColor = statusColor,
-                )
+                Box(modifier = Modifier.fillMaxWidth().className("page-fade")) {
+                    CurrentPageBody(
+                        page = currentPage.value,
+                        fullName = fullName,
+                        email = email,
+                        isUnder18 = isUnder18,
+                        age = age,
+                        additionalGuestNames = additionalGuestNames,
+                        attending = attending,
+                        dietaryNotes = dietaryNotes,
+                        note = note,
+                        isSubmitting = isSubmitting,
+                        statusText = statusText,
+                        statusColor = statusColor,
+                    )
+                }
 
                 WeddingFooter()
             }

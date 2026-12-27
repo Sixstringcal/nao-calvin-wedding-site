@@ -2,6 +2,7 @@ import @jalvin/ui.Box
 import @jalvin/ui.Column
 import @jalvin/ui.Row
 import @jalvin/ui.Text
+import @jalvin/ui.Image
 import @jalvin/ui.Card
 import @jalvin/ui.Button
 import @jalvin/ui.Modifier
@@ -23,26 +24,45 @@ component fun VenueCard() {
     return Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(32)
-            .background("#fcfaf6")
-            .border("1px solid #ebd9c8")
-            .borderRadius(16)
-            .boxShadow("0 12px 30px -10px rgba(60, 45, 35, 0.05)")
+            .maxWidth(760)
+            .margin("0 auto")
+            .padding("40px 34px")
+            .borderRadius(20)
+            .className("invitation-frame")
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            spacing = 16,
+            spacing = 14,
             horizontalAlignment = "center"
         ) {
-            Text(
-                text = "THE VENUE",
-                style = TextStyle.labelMedium,
-                modifier = Modifier.Default
-                    .fontFamily("'Montserrat', -apple-system, sans-serif")
-                    .letterSpacing("0.24em")
-                    .fontSize(11),
-                color = "#9e7e62"
+            Image(
+                src = "decor/floral-garland.png",
+                alt = "",
+                contentScale = "fit",
+                modifier = Modifier
+                    .width(250)
+                    .height(82)
+                    .margin("-8px 0 -2px 0")
+                    .className("floral-multiply")
             )
+
+            Box(
+                modifier = Modifier
+                    .padding("5px 16px")
+                    .borderRadius(16)
+                    .className("sage-pill")
+            ) {
+                Text(
+                    text = "THE VENUE",
+                    style = TextStyle.labelMedium,
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .letterSpacing("0.22em")
+                        .fontSize(10)
+                        .fontWeight(600),
+                    color = "#43543e"
+                )
+            }
 
             Text(
                 text = VENUE_NAME,
@@ -50,6 +70,7 @@ component fun VenueCard() {
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
                     .letterSpacing("0.04em")
+                    .fontWeight(500)
                     .textAlign("center"),
                 color = "#2e221b"
             )
@@ -109,24 +130,22 @@ component fun TimelineItemRow(item: ScheduleItem, isLast: Boolean) {
     return Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding("16px 20px")
-            .background("#ffffff")
-            .border("1px solid #ebd9c8")
-            .borderRadius(12)
+            .padding("18px 22px")
+            .borderRadius(14)
+            .className("editorial-card")
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            spacing = 20,
+            spacing = 18,
             verticalAlignment = "center",
             wrap = true
         ) {
             Box(
                 modifier = Modifier
-                    .width(100)
-                    .padding("6px 10px")
-                    .background("#fbf7f0")
-                    .border("1px solid #e0d0be")
+                    .width(104)
+                    .padding("6px 12px")
                     .borderRadius(20)
+                    .className("sage-pill")
             ) {
                 Text(
                     text = item.time,
@@ -138,9 +157,17 @@ component fun TimelineItemRow(item: ScheduleItem, isLast: Boolean) {
                         .fontWeight(600)
                         .textAlign("center")
                         .fillMaxWidth(),
-                    color = "#8f6c4c"
+                    color = "#43543e"
                 )
             }
+
+            Box(
+                modifier = Modifier
+                    .width(6)
+                    .height(6)
+                    .borderRadius(3)
+                    .background("#b9966f")
+            ) {}
 
             Column(
                 modifier = Modifier.flex(1),
@@ -151,7 +178,8 @@ component fun TimelineItemRow(item: ScheduleItem, isLast: Boolean) {
                     style = TextStyle.titleMedium,
                     modifier = Modifier.Default
                         .fontFamily("'Cormorant Garamond', Georgia, serif")
-                        .fontSize(20)
+                        .fontSize(22)
+                        .fontWeight(500)
                         .letterSpacing("0.02em"),
                     color = "#2d2017"
                 )
@@ -162,7 +190,7 @@ component fun TimelineItemRow(item: ScheduleItem, isLast: Boolean) {
                         modifier = Modifier.Default
                             .fontFamily("'Montserrat', -apple-system, sans-serif")
                             .fontSize(12)
-                            .lineHeight("1.5"),
+                            .lineHeight("1.55"),
                         color = "#776558"
                     )
                 }
@@ -182,7 +210,7 @@ component fun ScheduleSection() {
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().maxWidth(760).margin("0 auto"),
-            spacing = 16,
+            spacing = 14,
             horizontalAlignment = "center"
         ) {
             Text(
@@ -191,15 +219,17 @@ component fun ScheduleSection() {
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
                     .letterSpacing("0.04em")
+                    .fontWeight(500)
                     .textAlign("center"),
-                color = "#32251c"
+                color = "#2e2118"
             )
 
-            Row(verticalAlignment = "center", spacing = 12, modifier = Modifier.marginBottom(4)) {
-                Box(modifier = Modifier.width(36).height("1px").background("#dccbb9")) {}
-                Text(text = "✦", style = TextStyle.bodySmall, color = "#b28a64", modifier = Modifier.Default.fontSize(10))
-                Box(modifier = Modifier.width(36).height("1px").background("#dccbb9")) {}
-            }
+            Image(
+                src = "decor/botanical-divider.svg",
+                alt = "",
+                contentScale = "fit",
+                modifier = Modifier.width(190).height(22).margin("0 0 2px 0")
+            )
 
             Text(
                 text = Res.SCHEDULE_SUBJECT_TO_CHANGE,
@@ -237,27 +267,36 @@ component fun GuestInfoSection() {
                 modifier = Modifier
                     .flex(1)
                     .minWidth(280)
-                    .padding(26)
-                    .background("#fbf8f3")
-                    .border("1px solid #ebd9c8")
-                    .borderRadius(14)
+                    .padding(28)
+                    .borderRadius(16)
+                    .className("editorial-card")
             ) {
-                Column(spacing = 10) {
-                    Text(
-                        text = Res.DRESS_CODE_LABEL.toUpperCase(),
-                        style = TextStyle.labelSmall,
-                        modifier = Modifier.Default
-                            .fontFamily("'Montserrat', -apple-system, sans-serif")
-                            .letterSpacing("0.2em")
-                            .fontSize(11),
-                        color = "#9e7e62"
-                    )
+                Column(spacing = 12) {
+                    Box(
+                        modifier = Modifier
+                            .padding("4px 12px")
+                            .borderRadius(14)
+                            .width("fit-content")
+                            .className("sage-pill")
+                    ) {
+                        Text(
+                            text = Res.DRESS_CODE_LABEL.toUpperCase(),
+                            style = TextStyle.labelSmall,
+                            modifier = Modifier.Default
+                                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                .letterSpacing("0.18em")
+                                .fontSize(10)
+                                .fontWeight(600),
+                            color = "#43543e"
+                        )
+                    }
                     Text(
                         text = Res.DRESS_CODE_VALUE,
                         style = TextStyle.titleLarge,
                         modifier = Modifier.Default
                             .fontFamily("'Cormorant Garamond', Georgia, serif")
-                            .fontSize(22),
+                            .fontSize(24)
+                            .fontWeight(500),
                         color = "#2f2219"
                     )
                     Text(
@@ -277,27 +316,36 @@ component fun GuestInfoSection() {
                 modifier = Modifier
                     .flex(1)
                     .minWidth(280)
-                    .padding(26)
-                    .background("#fbf8f3")
-                    .border("1px solid #ebd9c8")
-                    .borderRadius(14)
+                    .padding(28)
+                    .borderRadius(16)
+                    .className("editorial-card")
             ) {
-                Column(spacing = 10) {
-                    Text(
-                        text = Res.TRAVEL_LABEL.toUpperCase(),
-                        style = TextStyle.labelSmall,
-                        modifier = Modifier.Default
-                            .fontFamily("'Montserrat', -apple-system, sans-serif")
-                            .letterSpacing("0.2em")
-                            .fontSize(11),
-                        color = "#9e7e62"
-                    )
+                Column(spacing = 12) {
+                    Box(
+                        modifier = Modifier
+                            .padding("4px 12px")
+                            .borderRadius(14)
+                            .width("fit-content")
+                            .className("sage-pill")
+                    ) {
+                        Text(
+                            text = Res.TRAVEL_LABEL.toUpperCase(),
+                            style = TextStyle.labelSmall,
+                            modifier = Modifier.Default
+                                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                .letterSpacing("0.18em")
+                                .fontSize(10)
+                                .fontWeight(600),
+                            color = "#43543e"
+                        )
+                    }
                     Text(
                         text = Res.ARRIVAL_TITLE,
                         style = TextStyle.titleLarge,
                         modifier = Modifier.Default
                             .fontFamily("'Cormorant Garamond', Georgia, serif")
-                            .fontSize(22),
+                            .fontSize(24)
+                            .fontWeight(500),
                         color = "#2f2219"
                     )
                     Text(

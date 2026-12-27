@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 28" width="240" height="28" fill="none">
+  <!-- Left delicate stem & leaves -->
+  <path d="M12 14 C44 14, 72 14, 104 14" stroke="#b9966f" stroke-width="0.9" stroke-linecap="round" opacity="0.75"/>
+  <path d="M52 14 C57 7, 66 5, 73 7 C68 12, 60 14, 52 14 Z" fill="#8b9c82" opacity="0.55"/>
+  <path d="M68 14 C74 20, 82 22, 89 19 C83 15, 75 14, 68 14 Z" fill="#8b9c82" opacity="0.45"/>
+  <path d="M84 14 C88 8, 95 7, 100 9 C96 13, 90 14, 84 14 Z" fill="#b9966f" opacity="0.55"/>
+  <circle cx="38" cy="14" r="1.5" fill="#b9966f" opacity="0.65"/>
+
+  <!-- Center diamond blossom -->
+  <path d="M120 5 L125 14 L120 23 L115 14 Z" stroke="#b28a64" stroke-width="1" fill="#faf6f0"/>
+  <circle cx="120" cy="14" r="2.2" fill="#8b9c82"/>
+
+  <!-- Right delicate stem & leaves (mirrored) -->
+  <path d="M228 14 C196 14, 168 14, 136 14" stroke="#b9966f" stroke-width="0.9" stroke-linecap="round" opacity="0.75"/>
+  <path d="M188 14 C183 7, 174 5, 167 7 C172 12, 180 14, 188 14 Z" fill="#8b9c82" opacity="0.55"/>
+  <path d="M172 14 C166 20, 158 22, 151 19 C157 15, 165 14, 172 14 Z" fill="#8b9c82" opacity="0.45"/>
+  <path d="M156 14 C152 8, 145 7, 140 9 C144 13, 150 14, 156 14 Z" fill="#b9966f" opacity="0.55"/>
+  <circle cx="202" cy="14" r="1.5" fill="#b9966f" opacity="0.65"/>
+</svg>

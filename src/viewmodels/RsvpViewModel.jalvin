@@ -143,44 +143,48 @@ class RsvpViewModel : ViewModel() {
             return
         }
 
-        if (this.isUnder18.value && !isValidMinorAge(this.age.value)) {
-            this.statusText.value = Res.RSVP_ERROR_AGE_INVALID
-            this.statusColor.value = Color.Error
-            return
-        }
-
         var parsedAdditionalGuestNames: List<String> = listOf()
         var parsedAdditionalGuests: List<AdditionalGuestPayload> = listOf()
 
-        for (guest in this.additionalGuestNames.value) {
-            val trimmedName: String = guest.name.trim()
-            if (trimmedName.length > 0) {
-                if (guest.isUnder18) {
-                    if (!isValidMinorAge(guest.age)) {
-                        this.statusText.value = Res.RSVP_ERROR_AGE_INVALID
-                        this.statusColor.value = Color.Error
-                        return
+        if (this.attending.value) {
+            if (this.isUnder18.value && !isValidMinorAge(this.age.value)) {
+                this.statusText.value = Res.RSVP_ERROR_AGE_INVALID
+                this.statusColor.value = Color.Error
+                return
+            }
+
+            for (guest in this.additionalGuestNames.value) {
+                val trimmedName: String = guest.name.trim()
+                if (trimmedName.length > 0) {
+                    if (guest.isUnder18) {
+                        if (!isValidMinorAge(guest.age)) {
+                            this.statusText.value = Res.RSVP_ERROR_AGE_INVALID
+                            this.statusColor.value = Color.Error
+                            return
+                        }
+                        val trimmedAge: String = guest.age.trim()
+                        parsedAdditionalGuestNames = parsedAdditionalGuestNames.concat(listOf("${trimmedName} (age ${trimmedAge})"))
+                        parsedAdditionalGuests = parsedAdditionalGuests.concat(listOf(AdditionalGuestPayload(
+                            name = trimmedName,
+                            isUnder18 = true,
+                            age = trimmedAge
+                        )))
+                    } else {
+                        parsedAdditionalGuestNames = parsedAdditionalGuestNames.concat(listOf(trimmedName))
+                        parsedAdditionalGuests = parsedAdditionalGuests.concat(listOf(AdditionalGuestPayload(
+                            name = trimmedName,
+                            isUnder18 = false,
+                            age = ""
+                        )))
                     }
-                    val trimmedAge: String = guest.age.trim()
-                    parsedAdditionalGuestNames = parsedAdditionalGuestNames.concat(listOf("${trimmedName} (age ${trimmedAge})"))
-                    parsedAdditionalGuests = parsedAdditionalGuests.concat(listOf(AdditionalGuestPayload(
-                        name = trimmedName,
-                        isUnder18 = true,
-                        age = trimmedAge
-                    )))
-                } else {
-                    parsedAdditionalGuestNames = parsedAdditionalGuestNames.concat(listOf(trimmedName))
-                    parsedAdditionalGuests = parsedAdditionalGuests.concat(listOf(AdditionalGuestPayload(
-                        name = trimmedName,
-                        isUnder18 = false,
-                        age = ""
-                    )))
                 }
             }
         }
 
         val totalGuestCount: Int = parsedAdditionalGuestNames.length + 1
-        val primaryAge: String = if (this.isUnder18.value) this.age.value.trim() else ""
+        val primaryIsUnder18: Boolean = this.attending.value && this.isUnder18.value
+        val primaryAge: String = if (primaryIsUnder18) this.age.value.trim() else ""
+        val cleanDietaryNotes: String = if (this.attending.value) this.dietaryNotes.value.trim() else ""
 
         this.isSubmitting.value = true
         this.statusText.value = Res.RSVP_STATUS_SUBMITTING
@@ -189,13 +193,13 @@ class RsvpViewModel : ViewModel() {
         val payload: RsvpPayload = RsvpPayload(
             fullName = this.fullName.value.trim(),
             email = this.email.value.trim(),
-            isUnder18 = this.isUnder18.value,
+            isUnder18 = primaryIsUnder18,
             age = primaryAge,
             guestCount = totalGuestCount,
             additionalGuestNames = parsedAdditionalGuestNames,
             additionalGuests = parsedAdditionalGuests,
             attending = this.attending.value,
-            dietaryNotes = this.dietaryNotes.value.trim(),
+            dietaryNotes = cleanDietaryNotes,
             message = this.note.value.trim(),
             submittedAt = Date().toISOString()
         )

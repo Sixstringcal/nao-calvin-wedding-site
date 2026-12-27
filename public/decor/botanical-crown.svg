@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 34" width="120" height="34" fill="none">
+  <!-- Delicate arched botanical sprig for header/card crowns -->
+  <path d="M14 24 C34 10, 50 8, 60 18 C70 8, 86 10, 106 24" stroke="#b9966f" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+  <!-- Left leaves -->
+  <path d="M26 17 C24 10, 29 5, 35 6 C34 12, 31 16, 26 17 Z" fill="#8b9c82" opacity="0.6"/>
+  <path d="M40 12 C41 6, 47 3, 52 6 C49 11, 45 12, 40 12 Z" fill="#8b9c82" opacity="0.45"/>
+  <path d="M35 16 C39 21, 45 23, 50 20 C45 17, 40 16, 35 16 Z" fill="#b9966f" opacity="0.45"/>
+  <!-- Right leaves -->
+  <path d="M94 17 C96 10, 91 5, 85 6 C86 12, 89 16, 94 17 Z" fill="#8b9c82" opacity="0.6"/>
+  <path d="M80 12 C79 6, 73 3, 68 6 C71 11, 75 12, 80 12 Z" fill="#8b9c82" opacity="0.45"/>
+  <path d="M85 16 C81 21, 75 23, 70 20 C75 17, 80 16, 85 16 Z" fill="#b9966f" opacity="0.45"/>
+  <!-- Center berry / blossom -->
+  <circle cx="60" cy="18" r="2.6" fill="#b28a64"/>
+  <circle cx="60" cy="10" r="1.6" fill="#8b9c82" opacity="0.8"/>
+</svg>

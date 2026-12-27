@@ -1,7 +1,7 @@
 import @jalvin/ui.Box
 import @jalvin/ui.Column
-import @jalvin/ui.Row
 import @jalvin/ui.Text
+import @jalvin/ui.Image
 import @jalvin/ui.Modifier
 import @jalvin/ui.TextStyle
 
@@ -23,24 +23,21 @@ component fun SectionShell(title: String, subtitle: String? = null) {
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
                     .letterSpacing("0.05em")
+                    .fontWeight(500)
                     .textAlign("center"),
-                color = "#362a22"
+                color = "#2e2118"
             )
 
-            Row(
-                modifier = Modifier.margin("6px 0"),
-                verticalAlignment = "center",
-                spacing = 12
-            ) {
-                Box(modifier = Modifier.width(48).height("1px").background("#dccbb9")) {}
-                Text(
-                    text = "✦",
-                    style = TextStyle.bodySmall,
-                    color = "#b28a64",
-                    modifier = Modifier.Default.fontSize(11)
-                )
-                Box(modifier = Modifier.width(48).height("1px").background("#dccbb9")) {}
-            }
+            Image(
+                src = "decor/floral-garland.png",
+                alt = "",
+                contentScale = "fit",
+                modifier = Modifier
+                    .width(260)
+                    .height(84)
+                    .margin("-4px 0 -4px 0")
+                    .className("floral-multiply")
+            )
 
             if (subtitle != null) {
                 Text(
@@ -48,10 +45,10 @@ component fun SectionShell(title: String, subtitle: String? = null) {
                     style = TextStyle.bodyLarge,
                     modifier = Modifier.Default
                         .fontFamily("'Cormorant Garamond', Georgia, serif")
-                        .fontSize(18)
-                        .lineHeight("1.6")
+                        .fontSize(19)
+                        .lineHeight("1.65")
                         .textAlign("center"),
-                    color = "#766557"
+                    color = "#6b594c"
                 )
             }
         }

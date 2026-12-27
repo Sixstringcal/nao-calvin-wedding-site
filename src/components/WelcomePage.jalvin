@@ -5,22 +5,87 @@ import @jalvin/ui.Text
 import @jalvin/ui.Image
 import @jalvin/ui.Modifier
 import @jalvin/ui.TextStyle
-import src.models.WeddingData.COUPLE_NAMES
 import src.models.WeddingData.WEDDING_DATE
 import src.models.WeddingData.VENUE_NAME
 import src.models.WeddingData.VENUE_ADDRESS
 import src.constants.strings.Res
 
+component fun CountdownTile(value: String, label: String) {
+    return Box(
+        modifier = Modifier
+            .width(106)
+            .padding("16px 12px")
+            .borderRadius(14)
+            .className("countdown-tile")
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            spacing = 4,
+            horizontalAlignment = "center"
+        ) {
+            Text(
+                text = value,
+                style = TextStyle.displaySmall,
+                modifier = Modifier.Default
+                    .fontFamily("'Cormorant Garamond', Georgia, serif")
+                    .fontSize(36)
+                    .fontWeight(500)
+                    .lineHeight("1.1")
+                    .textAlign("center"),
+                color = "#2e2118"
+            )
+            Text(
+                text = label.toUpperCase(),
+                style = TextStyle.labelSmall,
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .letterSpacing("0.18em")
+                    .fontSize(10)
+                    .fontWeight(600)
+                    .textAlign("center"),
+                color = "#687a62"
+            )
+        }
+    }
+}
+
+component fun CountdownStrip() {
+    val targetMs: Double = Date("2027-04-25T15:00:00-07:00").getTime()
+    val nowMs: Double = Date.now()
+    val diffMs: Double = if (targetMs > nowMs) targetMs - nowMs else 0.0
+    val totalMinutes: Int = Math.floor(diffMs / 60000.0)
+    val days: Int = Math.floor(totalMinutes / 1440.0)
+    val hours: Int = Math.floor((totalMinutes % 1440) / 60.0)
+    val minutes: Int = totalMinutes % 60
+
+    return Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding("4px 16px 18px 16px")
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().maxWidth(420).margin("0 auto"),
+            spacing = 14,
+            horizontalArrangement = "center",
+            wrap = true
+        ) {
+            CountdownTile(value = "${days}", label = Res.COUNTDOWN_DAYS)
+            CountdownTile(value = "${hours}", label = Res.COUNTDOWN_HOURS)
+            CountdownTile(value = "${minutes}", label = Res.COUNTDOWN_MINUTES)
+        }
+    }
+}
+
 component fun HeroInvitation() {
     return Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding("24px 16px 40px 16px")
+            .padding("16px 16px 24px 16px")
             .background("transparent")
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().maxWidth(820).margin("0 auto"),
-            spacing = 18,
+            spacing = 16,
             horizontalAlignment = "center"
         ) {
             Text(
@@ -29,8 +94,9 @@ component fun HeroInvitation() {
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
                     .letterSpacing("0.03em")
-                    .fontSize(52)
-                    .lineHeight("1.2")
+                    .fontSize(56)
+                    .fontWeight(500)
+                    .lineHeight("1.15")
                     .textAlign("center"),
                 color = "#2a1e17"
             )
@@ -40,37 +106,31 @@ component fun HeroInvitation() {
                 style = TextStyle.titleMedium,
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
-                    .fontSize(20)
+                    .fontSize(21)
                     .letterSpacing("0.04em")
                     .textAlign("center"),
-                color = "#6f5c4f"
+                color = "#6b594c"
             )
 
-            Row(
-                verticalAlignment = "center",
-                spacing = 14,
-                modifier = Modifier.margin("8px 0 12px 0")
-            ) {
-                Box(modifier = Modifier.width(60).height("1px").background("#dccbb9")) {}
-                Text(
-                    text = "✦",
-                    style = TextStyle.bodySmall,
-                    color = "#b28a64",
-                    modifier = Modifier.Default.fontSize(12)
-                )
-                Box(modifier = Modifier.width(60).height("1px").background("#dccbb9")) {}
-            }
+            Image(
+                src = "decor/floral-garland.png",
+                alt = "",
+                contentScale = "fit",
+                modifier = Modifier
+                    .width(340)
+                    .height(110)
+                    .margin("-8px 0 4px 0")
+                    .className("floral-multiply")
+            )
 
             // Framed Couple Portrait
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .maxWidth(640)
-                    .padding(12)
-                    .background("#ffffff")
-                    .border("1px solid #ebd9c8")
-                    .borderRadius(16)
-                    .boxShadow("0 20px 40px -15px rgba(60, 45, 35, 0.08)")
+                    .maxWidth(650)
+                    .padding(16)
+                    .borderRadius(18)
+                    .className("hero-photo-frame")
             ) {
                 Image(
                     src = "photos/nao_and_calvin_shows_ring.jpg",
@@ -78,37 +138,44 @@ component fun HeroInvitation() {
                     contentScale = "crop",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(420)
+                        .height(430)
                         .borderRadius(10)
                 )
             }
 
             // Date & Venue Details Plaque
             Column(
-                modifier = Modifier.margin("16px 0 0 0"),
-                spacing = 6,
+                modifier = Modifier.margin("18px 0 0 0"),
+                spacing = 10,
                 horizontalAlignment = "center"
             ) {
-                Text(
-                    text = "SUNDAY, ${WEDDING_DATE.toUpperCase()}",
-                    style = TextStyle.titleMedium,
-                    modifier = Modifier.Default
-                        .fontFamily("'Montserrat', -apple-system, sans-serif")
-                        .letterSpacing("0.22em")
-                        .fontSize(13)
-                        .fontWeight(600)
-                        .textAlign("center"),
-                    color = "#3a2c22"
-                )
+                Box(
+                    modifier = Modifier
+                        .padding("6px 18px")
+                        .borderRadius(20)
+                        .className("sage-pill")
+                ) {
+                    Text(
+                        text = "SUNDAY, ${WEDDING_DATE.toUpperCase()}",
+                        style = TextStyle.labelMedium,
+                        modifier = Modifier.Default
+                            .fontFamily("'Montserrat', -apple-system, sans-serif")
+                            .letterSpacing("0.22em")
+                            .fontSize(11)
+                            .fontWeight(600)
+                            .textAlign("center"),
+                        color = "#43543e"
+                    )
+                }
                 Text(
                     text = "${VENUE_NAME}  •  ${VENUE_ADDRESS}",
                     style = TextStyle.bodyMedium,
                     modifier = Modifier.Default
                         .fontFamily("'Cormorant Garamond', Georgia, serif")
-                        .fontSize(18)
+                        .fontSize(19)
                         .letterSpacing("0.02em")
                         .textAlign("center"),
-                    color = "#6e5d50"
+                    color = "#5c4b3f"
                 )
             }
         }
@@ -119,43 +186,66 @@ component fun WelcomeLetter() {
     return Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding("20px 16px 36px 16px")
+            .padding("12px 16px 28px 16px")
             .background("transparent")
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().maxWidth(720).margin("0 auto"),
-            spacing = 16,
-            horizontalAlignment = "center"
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .maxWidth(740)
+                .margin("0 auto")
+                .padding("42px 36px")
+                .borderRadius(20)
+                .className("invitation-frame")
         ) {
-            Text(
-                text = Res.INTRO_TITLE,
-                style = TextStyle.headlineMedium,
-                modifier = Modifier.Default
-                    .fontFamily("'Cormorant Garamond', Georgia, serif")
-                    .letterSpacing("0.04em")
-                    .textAlign("center"),
-                color = "#32251c"
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                spacing = 16,
+                horizontalAlignment = "center"
+            ) {
+                Image(
+                    src = "decor/floral-garland.png",
+                    alt = "",
+                    contentScale = "fit",
+                    modifier = Modifier
+                        .width(240)
+                        .height(78)
+                        .margin("-6px 0 -4px 0")
+                        .className("floral-multiply")
+                )
 
-            Box(modifier = Modifier.width(40).height("1px").background("#ccb59f").margin("4px 0 10px 0")) {}
+                Text(
+                    text = Res.INTRO_TITLE,
+                    style = TextStyle.headlineMedium,
+                    modifier = Modifier.Default
+                        .fontFamily("'Cormorant Garamond', Georgia, serif")
+                        .letterSpacing("0.04em")
+                        .fontWeight(500)
+                        .textAlign("center"),
+                    color = "#2e2118"
+                )
 
-            Text(
-                text = Res.INTRO_BODY_1,
-                style = TextStyle.bodyLarge,
-                modifier = Modifier.Default
-                    .fontFamily("'Cormorant Garamond', Georgia, serif")
-                    .fontSize(19)
-                    .lineHeight("1.75")
-                    .textAlign("center"),
-                color = "#524338"
-            )
+                Box(modifier = Modifier.width(48).height("1px").background("#d4c0a8").margin("2px 0 6px 0")) {}
+
+                Text(
+                    text = Res.INTRO_BODY_1,
+                    style = TextStyle.bodyLarge,
+                    modifier = Modifier.Default
+                        .fontFamily("'Cormorant Garamond', Georgia, serif")
+                        .fontSize(20)
+                        .lineHeight("1.8")
+                        .textAlign("center"),
+                    color = "#524338"
+                )
+            }
         }
     }
 }
 
 component fun WelcomePage() {
-    return Column(modifier = Modifier.fillMaxWidth(), spacing = 16) {
+    return Column(modifier = Modifier.fillMaxWidth(), spacing = 12) {
         HeroInvitation()
+        CountdownStrip()
         WelcomeLetter()
     }
 }
