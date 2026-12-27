@@ -24,21 +24,34 @@ fun injectStyles() {
         styleEl.textContent = """
                 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap');
 
+                html {
+                    scrollbar-gutter: stable !important;
+                }
+
                 html, body {
                     height: auto !important;
                     min-height: 100% !important;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    overflow-x: clip !important;
                     background-color: #f9f5ee !important;
                     background-image:
                         radial-gradient(ellipse 80% 50% at 50% 0%, rgba(235, 224, 206, 0.55) 0%, rgba(249, 245, 238, 0) 65%),
                         radial-gradient(ellipse 60% 45% at 15% 35%, rgba(139, 156, 130, 0.08) 0%, rgba(249, 245, 238, 0) 70%),
                         radial-gradient(ellipse 60% 45% at 85% 65%, rgba(185, 150, 111, 0.09) 0%, rgba(249, 245, 238, 0) 70%) !important;
-                    background-attachment: fixed !important;
                     color: #2e231c;
                     font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                     -webkit-font-smoothing: antialiased;
                     -moz-osx-font-smoothing: grayscale;
                     scroll-behavior: smooth;
                     line-height: 1.6;
+                    -webkit-text-size-adjust: 100% !important;
+                    text-size-adjust: 100% !important;
+                }
+
+                img.floral-multiply {
+                    max-width: 100% !important;
+                    height: auto !important;
                 }
 
                 @keyframes weddingFadeUp {
@@ -282,9 +295,15 @@ fun injectStyles() {
                 #root {
                     height: auto !important;
                     min-height: 100% !important;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    overflow-x: clip !important;
                 }
 
                 @media (max-width: 640px) {
+                    .page-container {
+                        padding: 16px 12px 0 12px !important;
+                    }
                     .monogram-wreath {
                         width: 100px !important;
                         height: 100px !important;
@@ -292,6 +311,44 @@ fun injectStyles() {
                     .monogram-text {
                         font-size: 13px !important;
                         letter-spacing: 0.06em !important;
+                    }
+                    .header-title {
+                        font-size: 30px !important;
+                        line-height: 1.2 !important;
+                    }
+                    .header-date-line {
+                        width: 14px !important;
+                    }
+                    .header-date-text {
+                        font-size: 10px !important;
+                        letter-spacing: 0.08em !important;
+                    }
+                    .nav-chip {
+                        padding: 6px 11px !important;
+                    }
+                    .hero-title {
+                        font-size: 40px !important;
+                    }
+                    .countdown-tile {
+                        width: 88px !important;
+                        padding: 12px 8px !important;
+                    }
+                    .invitation-frame {
+                        padding: 28px 18px !important;
+                    }
+                    .editorial-card {
+                        padding: 20px 16px !important;
+                    }
+                    .guest-info-card {
+                        min-width: 0 !important;
+                        flex: 1 1 100% !important;
+                    }
+                    .attendance-option {
+                        min-width: 0 !important;
+                        flex: 1 1 100% !important;
+                    }
+                    .hero-photo-frame {
+                        padding: 10px !important;
                     }
                     .header-backdrop::before,
                     .header-backdrop::after {
@@ -307,16 +364,16 @@ fun injectStyles() {
                     }
                     .hero-photo-frame::before,
                     .hero-photo-frame::after {
-                        width: 115px !important;
-                        height: 115px !important;
-                        top: -12px !important;
-                        left: -12px !important;
+                        width: 96px !important;
+                        height: 96px !important;
+                        top: -6px !important;
+                        left: -6px !important;
                     }
                     .hero-photo-frame::after {
                         top: auto !important;
                         left: auto !important;
-                        bottom: -12px !important;
-                        right: -12px !important;
+                        bottom: -6px !important;
+                        right: -6px !important;
                     }
                     .footer-backdrop::before,
                     .footer-backdrop::after {
@@ -483,6 +540,7 @@ component fun WeddingApp() {
                 .fillMaxWidth()
                 .padding("28px 20px 0 20px")
                 .background("transparent")
+                .className("page-container")
         ) {
             Column(
                 modifier = Modifier

@@ -97,12 +97,13 @@ component fun HeroInvitation() {
                     .fontSize(56)
                     .fontWeight(500)
                     .lineHeight("1.15")
-                    .textAlign("center"),
+                    .textAlign("center")
+                    .className("hero-title"),
                 color = "#2a1e17"
             )
 
             Text(
-                text = "Cordially invite you to celebrate their wedding",
+                text = Res.HERO_INVITE_SUBTITLE,
                 style = TextStyle.titleMedium,
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
@@ -118,6 +119,7 @@ component fun HeroInvitation() {
                 contentScale = "fit",
                 modifier = Modifier
                     .width(340)
+                    .maxWidth("100%")
                     .height(110)
                     .margin("-8px 0 4px 0")
                     .className("floral-multiply")
@@ -156,7 +158,7 @@ component fun HeroInvitation() {
                         .className("sage-pill")
                 ) {
                     Text(
-                        text = "SUNDAY, ${WEDDING_DATE.toUpperCase()}",
+                        text = Res.HERO_DATE_BADGE,
                         style = TextStyle.labelMedium,
                         modifier = Modifier.Default
                             .fontFamily("'Montserrat', -apple-system, sans-serif")
@@ -168,7 +170,7 @@ component fun HeroInvitation() {
                     )
                 }
                 Text(
-                    text = "${VENUE_NAME}  •  ${VENUE_ADDRESS}",
+                    text = Res.HERO_VENUE_LINE,
                     style = TextStyle.bodyMedium,
                     modifier = Modifier.Default
                         .fontFamily("'Cormorant Garamond', Georgia, serif")
@@ -234,6 +236,7 @@ component fun WelcomeLetter() {
                         .fontFamily("'Cormorant Garamond', Georgia, serif")
                         .fontSize(20)
                         .lineHeight("1.8")
+                        .whiteSpace("pre-line")
                         .textAlign("center"),
                     color = "#524338"
                 )

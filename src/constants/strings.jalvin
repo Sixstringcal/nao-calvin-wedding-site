@@ -19,6 +19,7 @@ class Resources {
     val RSVP_LABEL: String = t("RSVP", "出欠確認")
 
     val HEADER_LOCATION: String = t("Santa Cruz, California", "カリフォルニア州サンタクルーズ")
+    val HEADER_DATE_LOCATION: String = t("APRIL 25, 2027  •  SANTA CRUZ, CALIFORNIA", "2027年4月25日  •  カリフォルニア州サンタクルーズ")
 
     val RSVP_RESPOND_BY: String = t("Please kindly respond by March 15, 2027. We look forward to celebrating with you!", "2027年3月15日までにご出欠をお知らせいただけますと幸いです。皆さまとお祝いできることを楽しみにしています！")
     val RSVP_FULL_NAME_LABEL: String = t("Your Full Name", "お名前（フルネーム）")
@@ -32,6 +33,7 @@ class Resources {
     val RSVP_AGE_YEARS_UNIT: String = t("years old", "歳")
     val RSVP_AGE_NOTE: String = t("If anyone in your party is under 18, please include their age — it helps us with our guest count and meal costs.", "18歳未満の方がいらっしゃる場合は年齢をご記入ください（人数・お食事代の計算に必要です）。")
     val RSVP_ADD_GUEST_BUTTON: String = t("+ Add Another Guest", "+ 同伴者を追加")
+    val RSVP_REMOVE_GUEST_BUTTON: String = t("Remove", "削除")
     val RSVP_DIETARY_LABEL: String = t("Dietary Requirements & Allergies", "食事に関するご要望・アレルギー")
     val RSVP_DIETARY_PLACEHOLDER: String = t("Please let us know if you or your guests have any allergies or dietary preferences", "アレルギーや食事制限がございましたらご記入ください")
     val RSVP_MESSAGE_LABEL: String = t("A Note for Nao & Calvin (Optional)", "ふたりへのメッセージ（任意）")
@@ -60,10 +62,13 @@ class Resources {
     val DRESS_CODE_DESC: String = t("Semi-formal or cocktail attire. The ceremony is outdoors on the lawn (weather permitting — we'll move inside if needed).", "セミフォーマルまたはカクテルアタイアでお越しください。挙式は屋外の芝生で行われます（天候が優れない場合は室内にて行います）。")
     val TRAVEL_LABEL: String = t("Travel & Parking", "アクセス・駐車場")
     val ARRIVAL_TITLE: String = t("Arrival Information", "ご来場のご案内")
-    val ARRIVAL_DESC: String = t("Hollins House is inside a gated community. At the security gate, let the guard know you're here for Nao & Calvin's wedding at Hollins House. Free parking is available on-site.", "ホリンズ・ハウスはゲート付きコミュニティ内にあります。入口のセキュリティゲートでは、ホリンズ・ハウスでのナオ＆カルビンの結婚式に参列する旨をお伝えください。会場には無料駐車場があります。")
+    val ARRIVAL_DESC: String = t("Hollins House is inside a gated community. At the security gate, let the guard know you're here for Nao & Calvin's wedding at Hollins House. Free parking is available on-site.", "Hollins Houseはゲート付きコミュニティ内にあります。入口のセキュリティゲートでは、Hollins Houseでのナオ＆カルビンの結婚式に参列する旨をお伝えください。会場には無料駐車場があります。")
     val CEREMONY_TIME_INFO: String = t("Ceremony begins at 3:00 PM", "挙式は午後3時より執り行われます")
     val DAY_OF_SCHEDULE_TITLE: String = t("Day-of Timeline", "当日のスケジュール")
     val LOCATION_LABEL: String = t("The Venue", "会場のご案内")
+    val VENUE_BADGE_LABEL: String = t("THE VENUE", "会場")
+    val VENUE_DISPLAY_NAME: String = "Hollins House"
+    val VENUE_DESCRIPTION: String = t("A historic coastal estate perched high in the Santa Cruz hills, overlooking the Monterey Bay.", "モントレー湾を一望するサンタクルーズの丘の上に建つ歴史ある邸宅です。")
     val MAP_LABEL: String = t("View on Google Maps", "Google マップで見る")
     val DETAILS_PAGE_TITLE: String = t("The Wedding Details", "結婚式の詳細")
     val DETAILS_PAGE_SUBTITLE: String = t("Everything you need to celebrate with us in Santa Cruz", "カリフォルニア州サンタクルーズで共に過ごす一日について")
@@ -71,9 +76,13 @@ class Resources {
     // Schedule Items
     val SCHEDULE_SUBJECT_TO_CHANGE: String = t("Schedule is subject to change.", "スケジュールは変更になる場合があります。")
     val SCHEDULE_GUEST_ARRIVAL: String = t("Guest Arrival", "受付開始")
+    val SCHEDULE_GUEST_ARRIVAL_DESC: String = t("Doors open & welcome refreshments", "開場・ウェルカムドリンク")
     val SCHEDULE_CEREMONY: String = t("Ceremony", "挙式")
+    val SCHEDULE_CEREMONY_DESC: String = t("Ceremony begins, followed by cocktail hour", "挙式の後、カクテルアワーを予定しています")
     val SCHEDULE_DINNER: String = t("Dinner", "ディナー")
+    val SCHEDULE_DINNER_DESC: String = t("Dinner & reception", "ディナー・披露宴")
     val SCHEDULE_END: String = t("Event Ends", "お開き")
+    val SCHEDULE_END_DESC: String = t("Event concludes", "閉会")
 
     // Registry Page
     val REGISTRY_TITLE: String = t("Registry", "レジストリ")
@@ -90,15 +99,19 @@ class Resources {
     // Welcome Page
     val LOCATION: String = t("Santa Cruz, California", "カリフォルニア州サンタクルーズ")
     val INVITE_HEADLINE: String = t("Celebrate Our Wedding", "結婚式のお祝い")
+    val HERO_INVITE_SUBTITLE: String = t("Cordially invite you to celebrate their wedding", "結婚式のご案内")
+    val HERO_DATE_BADGE: String = t("SUNDAY, APRIL 25, 2027", "2027年4月25日（日）")
+    val HERO_VENUE_LINE: String = "Hollins House  •  20 Clubhouse Rd, Santa Cruz, CA 95060"
     val COUNTDOWN_DAYS: String = t("Days", "日")
     val COUNTDOWN_HOURS: String = t("Hours", "時間")
     val COUNTDOWN_MINUTES: String = t("Minutes", "分")
     val INTRO_TITLE: String = t("Welcome to Our Celebration", "私たちの結婚式へようこそ")
-    val INTRO_BODY_1: String = t("We are excited to welcome you to our wedding at the Hollins House in Santa Cruz. Whether you are traveling from down the coast, across the United States, or across the ocean, we are excited to celebrate this moment with you!", "拝啓　　皆さまにおかれましてはますますご清祥のこととお慶び申し上げます　　　このたび私たちは結婚式を執り行うこととなりました　　日頃お世話になっておりますみなさまにささやかながら小宴を催したく存じます　　ご多忙中誠に恐縮ではございますがぜひご出席いただきたくご案内申し上げます")
+    val INTRO_BODY_1: String = t("We are excited to welcome you to our wedding at the Hollins House in Santa Cruz. Whether you are traveling from down the coast, across the United States, or across the ocean, we are excited to celebrate this moment with you!", "拝啓\n皆さまにおかれましてはますますご清祥のこととお慶び申し上げます\nこのたび私たちは結婚式を執り行うこととなりました\n日頃お世話になっておりますみなさまにささやかながら小宴を催したく存じます\nご多忙中誠に恐縮ではございますがぜひご出席いただきたくご案内申し上げます")
     val GETTING_MARRIED_TEXT: String = t("We're Getting Married", "結婚します")
 
     // Footer
     val FOOTER_WITH_LOVE: String = t("With love and gratitude,", "愛と感謝を込めて")
+    val FOOTER_DETAILS_LINE: String = t("April 25, 2027  •  Hollins House  •  Santa Cruz, California", "2027年4月25日  •  Hollins House  •  カリフォルニア州サンタクルーズ")
     val FOOTER_NOTE: String = t("We cannot wait to celebrate together beneath the California coastal sky.", "カリフォルニアの澄み渡る空の下、皆さまと笑顔でお会いできることを心待ちにしています。")
 }
 

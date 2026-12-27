@@ -48,7 +48,7 @@ component fun WeddingFooter() {
             )
 
             Text(
-                text = "${WEDDING_DATE}  •  ${VENUE_NAME}  •  Santa Cruz, California",
+                text = Res.FOOTER_DETAILS_LINE,
                 style = TextStyle.bodyMedium,
                 modifier = Modifier.Default
                     .fontFamily("'Montserrat', -apple-system, sans-serif")

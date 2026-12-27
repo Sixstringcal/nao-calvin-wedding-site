@@ -55,10 +55,10 @@ data class GalleryPhoto(
 
 fun scheduleItems(): List<ScheduleItem> {
     return listOf(
-        ScheduleItem(time = "2:30 PM", title = Res.SCHEDULE_GUEST_ARRIVAL, description = "Doors open & welcome refreshments"),
-        ScheduleItem(time = "3:00 PM", title = Res.SCHEDULE_CEREMONY, description = "Ceremony begins, followed by cocktail hour"),
-        ScheduleItem(time = "5:15 PM", title = Res.SCHEDULE_DINNER, description = "Dinner & reception"),
-        ScheduleItem(time = "8:30 PM", title = Res.SCHEDULE_END, description = "Event concludes")
+        ScheduleItem(time = "2:30 PM", title = Res.SCHEDULE_GUEST_ARRIVAL, description = Res.SCHEDULE_GUEST_ARRIVAL_DESC),
+        ScheduleItem(time = "3:00 PM", title = Res.SCHEDULE_CEREMONY, description = Res.SCHEDULE_CEREMONY_DESC),
+        ScheduleItem(time = "5:15 PM", title = Res.SCHEDULE_DINNER, description = Res.SCHEDULE_DINNER_DESC),
+        ScheduleItem(time = "8:30 PM", title = Res.SCHEDULE_END, description = Res.SCHEDULE_END_DESC)
     )
 }
 

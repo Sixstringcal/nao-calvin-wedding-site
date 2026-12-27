@@ -35,7 +35,7 @@ component fun RemoveGuestButton(onClick: () -> Unit) {
         outlined = false
     ) {
         Text(
-            text = "Remove",
+            text = Res.RSVP_REMOVE_GUEST_BUTTON,
             color = if (isHovered) "#9e2c2c" else "#b86363",
             style = TextStyle.labelSmall,
             modifier = Modifier.Default
@@ -262,6 +262,7 @@ component fun AttendanceOptionButton(
             .padding("13px 16px")
             .hoverable(interactionSource)
             .cursor("pointer")
+            .className("attendance-option")
     ) {
         Row(verticalAlignment = "center", spacing = 10) {
             Box(

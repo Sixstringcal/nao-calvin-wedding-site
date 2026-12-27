@@ -26,7 +26,8 @@ component fun NavChip(label: String, pageKey: String, selectedPage: String, onSe
             .borderRadius(24)
             .boxShadow("none")
             .cursor("pointer")
-            .hoverable(interactionSource),
+            .hoverable(interactionSource)
+            .className("nav-chip"),
         elevation = 0,
         outlined = false,
         onClick = { onSelect(pageKey) }
@@ -99,27 +100,30 @@ component fun WeddingHeader(selectedPage: String, onSelect: (String) -> Unit) {
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
                     .letterSpacing("0.04em")
                     .fontWeight(500)
-                    .textAlign("center"),
+                    .textAlign("center")
+                    .className("header-title"),
                 color = "#2a1e17",
             )
 
             Row(
                 verticalAlignment = "center",
-                spacing = 12
+                horizontalArrangement = "center",
+                spacing = 10
             ) {
-                Box(modifier = Modifier.width(36).height("1px").background("#d9c6b0")) {}
+                Box(modifier = Modifier.width(36).height("1px").background("#d9c6b0").className("header-date-line")) {}
                 Text(
-                    text = "${WEDDING_DATE.toUpperCase()}  •  ${Res.HEADER_LOCATION.toUpperCase()}",
+                    text = Res.HEADER_DATE_LOCATION,
                     style = TextStyle.titleSmall,
                     modifier = Modifier.Default
                         .fontFamily("'Montserrat', -apple-system, sans-serif")
                         .letterSpacing("0.22em")
                         .fontSize(11)
                         .fontWeight(500)
-                        .textAlign("center"),
+                        .textAlign("center")
+                        .className("header-date-text"),
                     color = "#7a685b",
                 )
-                Box(modifier = Modifier.width(36).height("1px").background("#d9c6b0")) {}
+                Box(modifier = Modifier.width(36).height("1px").background("#d9c6b0").className("header-date-line")) {}
             }
 
             NavBar(selectedPage = selectedPage, onSelect = onSelect)

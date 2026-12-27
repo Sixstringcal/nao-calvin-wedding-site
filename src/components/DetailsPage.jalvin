@@ -53,7 +53,7 @@ component fun VenueCard() {
                     .className("sage-pill")
             ) {
                 Text(
-                    text = "THE VENUE",
+                    text = Res.VENUE_BADGE_LABEL,
                     style = TextStyle.labelMedium,
                     modifier = Modifier.Default
                         .fontFamily("'Montserrat', -apple-system, sans-serif")
@@ -65,7 +65,7 @@ component fun VenueCard() {
             }
 
             Text(
-                text = VENUE_NAME,
+                text = Res.VENUE_DISPLAY_NAME,
                 style = TextStyle.displaySmall,
                 modifier = Modifier.Default
                     .fontFamily("'Cormorant Garamond', Georgia, serif")
@@ -86,7 +86,7 @@ component fun VenueCard() {
             )
 
             Text(
-                text = "A historic coastal estate perched high in the Santa Cruz hills, overlooking the Monterey Bay.",
+                text = Res.VENUE_DESCRIPTION,
                 style = TextStyle.bodyMedium,
                 modifier = Modifier.Default
                     .fontFamily("'Montserrat', -apple-system, sans-serif")
@@ -269,7 +269,7 @@ component fun GuestInfoSection() {
                     .minWidth(280)
                     .padding(28)
                     .borderRadius(16)
-                    .className("editorial-card")
+                    .className("editorial-card guest-info-card")
             ) {
                 Column(spacing = 12) {
                     Box(
@@ -318,7 +318,7 @@ component fun GuestInfoSection() {
                     .minWidth(280)
                     .padding(28)
                     .borderRadius(16)
-                    .className("editorial-card")
+                    .className("editorial-card guest-info-card")
             ) {
                 Column(spacing = 12) {
                     Box(
