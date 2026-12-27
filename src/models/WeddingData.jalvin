@@ -6,11 +6,20 @@ const val WEDDING_DATE: String = "April 25, 2027"
 const val VENUE_NAME: String = "Hollins House"
 const val VENUE_ADDRESS: String = "20 Clubhouse Rd, Santa Cruz, CA 95060"
 
+data class AdditionalGuestPayload(
+    val name: String,
+    val isUnder18: Boolean = false,
+    val age: String = ""
+)
+
 data class RsvpPayload(
     val fullName: String,
     val email: String,
+    val isUnder18: Boolean = false,
+    val age: String = "",
     val guestCount: Int,
     val additionalGuestNames: List<String>,
+    val additionalGuests: List<AdditionalGuestPayload> = listOf(),
     val attending: Boolean,
     val dietaryNotes: String,
     val message: String,
@@ -19,7 +28,9 @@ data class RsvpPayload(
 
 data class AdditionalGuestInput(
     val id: String,
-    val name: String
+    val name: String,
+    val isUnder18: Boolean = false,
+    val age: String = ""
 )
 
 data class ScheduleItem(
@@ -32,7 +43,9 @@ data class RegistryItem(
     val label: String,
     val description: String = "",
     val url: String = "",
-    val category: String = "Registry"
+    val category: String = "Registry",
+    val buttonLabel: String = "Visit Registry",
+    val iconSrc: String = ""
 )
 
 data class GalleryPhoto(
@@ -42,32 +55,30 @@ data class GalleryPhoto(
 
 fun scheduleItems(): List<ScheduleItem> {
     return listOf(
-        ScheduleItem(time = "3:30 PM", title = Res.SCHEDULE_GUEST_ARRIVAL, description = "Welcome refreshments & terrace gathering"),
-        ScheduleItem(time = "4:30 PM", title = Res.SCHEDULE_CEREMONY, description = "Vows exchange overlooking the Monterey Bay"),
-        ScheduleItem(time = "5:15 PM", title = Res.SCHEDULE_COCKTAILS, description = "Signature drinks, passed hors d'oeuvres & golden hour photos"),
-        ScheduleItem(time = "6:30 PM", title = Res.SCHEDULE_DINNER, description = "Seated dinner, heartfelt toasts, cake & dancing beneath the trees")
+        ScheduleItem(time = "2:30 PM", title = Res.SCHEDULE_GUEST_ARRIVAL, description = "Doors open & welcome refreshments"),
+        ScheduleItem(time = "3:00 PM", title = Res.SCHEDULE_CEREMONY, description = "Ceremony begins, followed by cocktail hour"),
+        ScheduleItem(time = "5:15 PM", title = Res.SCHEDULE_DINNER, description = "Dinner & reception"),
+        ScheduleItem(time = "8:30 PM", title = Res.SCHEDULE_END, description = "Event concludes")
     )
 }
 
 fun registryItems(): List<RegistryItem> {
     return listOf(
         RegistryItem(
-            label = "Honeymoon & Travel Fund",
-            description = "Help us craft lifelong memories on our honeymoon adventure across Japan and beyond.",
-            url = "https://www.zola.com/registry/nao-and-calvin",
-            category = "Experiences & Travel"
+            label = Res.REGISTRY_AMAZON_LABEL,
+            description = Res.REGISTRY_AMAZON_DESC,
+            url = "https://www.amazon.com/wedding/guest-view/3J35OHLBARFIJ",
+            category = Res.REGISTRY_AMAZON_CATEGORY,
+            buttonLabel = Res.REGISTRY_AMAZON_CTA,
+            iconSrc = "icons/amazon.svg"
         ),
         RegistryItem(
-            label = "Crate & Barrel",
-            description = "Timeless entertaining pieces, everyday ceramics, glassware, and cozy home accents.",
-            url = "https://www.crateandbarrel.com",
-            category = "Home & Dining"
-        ),
-        RegistryItem(
-            label = "Williams Sonoma",
-            description = "Heirloom cookware, kitchen essentials, and specialty tools for shared dinner parties.",
-            url = "https://www.williams-sonoma.com",
-            category = "Kitchen & Entertaining"
+            label = Res.REGISTRY_VENMO_LABEL,
+            description = Res.REGISTRY_VENMO_DESC,
+            url = "https://venmo.com/code?user_id=2419227378057216047&created=1798326683",
+            category = Res.REGISTRY_VENMO_CATEGORY,
+            buttonLabel = Res.REGISTRY_VENMO_CTA,
+            iconSrc = "icons/venmo.svg"
         )
     )
 }

@@ -20,10 +20,9 @@ fun injectStyles() {
     try {
         val doc: Any = document
         val existing: Any = doc.getElementById("wedding-styles")
-        if (existing == null) {
-            val styleEl: Any = doc.createElement("style")
-            styleEl.id = "wedding-styles"
-            styleEl.textContent = """
+        val styleEl: Any = if (existing != null) existing else doc.createElement("style")
+        styleEl.id = "wedding-styles"
+        styleEl.textContent = """
                 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap');
 
                 html, body {
@@ -58,6 +57,16 @@ fun injectStyles() {
                     box-shadow: 0 0 0 3px rgba(168, 132, 94, 0.15) !important;
                 }
 
+                input.age-input {
+                    width: 68px !important;
+                    height: 30px !important;
+                    padding: 4px 8px !important;
+                    font-size: 13px !important;
+                    text-align: center !important;
+                    border-radius: 10px !important;
+                    box-sizing: border-box !important;
+                }
+
                 label {
                     font-family: 'Montserrat', sans-serif !important;
                     font-size: 11px !important;
@@ -73,6 +82,7 @@ fun injectStyles() {
                     transition: all 0.25s ease !important;
                 }
             """
+        if (existing == null) {
             doc.head.appendChild(styleEl)
         }
     } catch (e: Any) {}
@@ -87,6 +97,8 @@ component fun CurrentPageBody(
     page: String,
     fullName: String,
     email: String,
+    isUnder18: Boolean,
+    age: String,
     additionalGuestNames: List<AdditionalGuestInput> = listOf(),
     attending: Boolean,
     dietaryNotes: String,
@@ -102,6 +114,8 @@ component fun CurrentPageBody(
         else -> RsvpSection(
             fullName = fullName,
             email = email,
+            isUnder18 = isUnder18,
+            age = age,
             additionalGuestNames = additionalGuestNames,
             dietaryNotes = dietaryNotes,
             note = note,
@@ -110,8 +124,12 @@ component fun CurrentPageBody(
             statusColor = statusColor,
             onFullNameChange = { v -> rsvpViewModel.updateFullName(v) },
             onEmailChange = { v -> rsvpViewModel.updateEmail(v) },
+            onUnder18Change = { v -> rsvpViewModel.updateUnder18(v) },
+            onAgeChange = { v -> rsvpViewModel.updateAge(v) },
             onAddAdditionalGuestName = { rsvpViewModel.addAdditionalGuestNameInput() },
             onAdditionalGuestNameChange = { id, value -> rsvpViewModel.updateAdditionalGuestNameInput(id, value) },
+            onAdditionalGuestUnder18Change = { id, value -> rsvpViewModel.updateAdditionalGuestUnder18(id, value) },
+            onAdditionalGuestAgeChange = { id, value -> rsvpViewModel.updateAdditionalGuestAge(id, value) },
             onRemoveAdditionalGuestName = { id -> rsvpViewModel.removeAdditionalGuestNameInput(id) },
             onDietaryNotesChange = { v -> rsvpViewModel.updateDietaryNotes(v) },
             onNoteChange = { v -> rsvpViewModel.updateNote(v) },
@@ -125,6 +143,8 @@ component fun WeddingApp() {
     val currentPage: Any = rememberMutableStateOf("welcome")
     val fullName: String = collectAsState(rsvpViewModel.fullName)
     val email: String = collectAsState(rsvpViewModel.email)
+    val isUnder18: Boolean = collectAsState(rsvpViewModel.isUnder18)
+    val age: String = collectAsState(rsvpViewModel.age)
     val additionalGuestNames: List<AdditionalGuestInput> = collectAsState(rsvpViewModel.additionalGuestNames)
     val attending: Boolean = collectAsState(rsvpViewModel.attending)
     val dietaryNotes: String = collectAsState(rsvpViewModel.dietaryNotes)
@@ -154,6 +174,8 @@ component fun WeddingApp() {
                     page = currentPage.value,
                     fullName = fullName,
                     email = email,
+                    isUnder18 = isUnder18,
+                    age = age,
                     additionalGuestNames = additionalGuestNames,
                     attending = attending,
                     dietaryNotes = dietaryNotes,

@@ -1,4 +1,5 @@
-import @jalvin/runtime.*
+import @jalvin/runtime.listOf
+import @jalvin/runtime.jalvinCreateElement
 import @jalvin/ui.Box
 import @jalvin/ui.Card
 import @jalvin/ui.Column
@@ -104,9 +105,116 @@ component fun SubmitRsvpButton(onClick: () -> Unit, isSubmitting: Boolean) {
     }
 }
 
+fun sanitizeMinorAge(raw: String, previous: String): String {
+    var digits: String = ""
+    for (i in 0 until raw.length) {
+        val ch: String = raw.slice(i, i + 1)
+        if (ch >= "0" && ch <= "9") {
+            digits = digits + ch
+        }
+    }
+    if (digits.length == 0) {
+        return ""
+    }
+    val parsed: Int = Number.parseInt(digits, 10)
+    if (Number.isNaN(parsed) || parsed < 0) {
+        return ""
+    }
+    if (parsed > 17) {
+        return previous
+    }
+    return "${parsed}"
+}
+
+component fun AgeInputRow(age: String, onAgeChange: (String) -> Unit) {
+    val inputProps: Any = JSON.parse("{\"type\":\"number\",\"min\":\"0\",\"max\":\"17\",\"step\":\"1\",\"inputMode\":\"numeric\",\"className\":\"age-input\"}")
+    inputProps.value = age
+    inputProps.placeholder = Res.RSVP_AGE_PLACEHOLDER
+    inputProps.onKeyDown = { e: Any ->
+        val k: String = "${e.key}"
+        if (k == "-" || k == "+" || k == "e" || k == "E" || k == ".") {
+            e.preventDefault()
+        }
+    }
+    inputProps.onInput = { e: Any ->
+        val raw: String = "${e.target.value}"
+        val clean: String = sanitizeMinorAge(raw, age)
+        if (raw != clean) {
+            e.target.value = clean
+        }
+        onAgeChange(clean)
+    }
+
+    return Row(verticalAlignment = "center", spacing = 8) {
+        jalvinCreateElement("input", inputProps, listOf())
+        Text(
+            text = Res.RSVP_AGE_YEARS_UNIT,
+            color = "#6e5a49",
+            style = TextStyle.bodySmall,
+            modifier = Modifier.Default
+                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                .fontSize(12)
+        )
+    }
+}
+
+component fun Under18Toggle(checked: Boolean, onToggle: (Boolean) -> Unit) {
+    val interactionSource = useMutableInteractionSource()
+    val isHovered = useIsHovered(interactionSource)
+
+    return Card(
+        onClick = { onToggle(!checked) },
+        elevation = 0,
+        outlined = false,
+        modifier = Modifier
+            .background(if (checked) "#f4ede4" else if (isHovered) "#faf5ed" else "transparent")
+            .border(if (checked) "1px solid #a8845e" else if (isHovered) "1px solid #c9b49e" else "1px solid #e2d1be")
+            .borderRadius(20)
+            .padding("6px 12px")
+            .hoverable(interactionSource)
+            .cursor("pointer")
+    ) {
+        Row(verticalAlignment = "center", spacing = 8) {
+            Box(
+                modifier = Modifier
+                    .width(15)
+                    .height(15)
+                    .borderRadius(4)
+                    .border(if (checked) "1px solid #33261d" else "1px solid #b8a089")
+                    .background(if (checked) "#33261d" else "#ffffff")
+            ) {
+                if (checked) {
+                    Text(
+                        text = "✓",
+                        color = "#faf6f0",
+                        style = TextStyle.labelSmall,
+                        modifier = Modifier.Default
+                            .fontSize(10)
+                            .lineHeight("13px")
+                            .textAlign("center")
+                            .fillMaxWidth()
+                    )
+                }
+            }
+            Text(
+                text = Res.RSVP_UNDER_18_LABEL,
+                color = if (checked) "#2e2118" else "#6e5a49",
+                style = TextStyle.labelSmall,
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .fontSize(11)
+                    .fontWeight(if (checked) 600 else 500)
+                    .letterSpacing("0.05em")
+            )
+        }
+    }
+}
+
 component fun RsvpSection(
     fullName: String,
     email: String,
+    isUnder18: Boolean = false,
+    age: String = "",
     additionalGuestNames: List<AdditionalGuestInput> = listOf(),
     dietaryNotes: String,
     note: String,
@@ -115,8 +223,12 @@ component fun RsvpSection(
     statusColor: Color,
     onFullNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
+    onUnder18Change: (Boolean) -> Unit,
+    onAgeChange: (String) -> Unit,
     onAddAdditionalGuestName: () -> Unit,
     onAdditionalGuestNameChange: (String, String) -> Unit,
+    onAdditionalGuestUnder18Change: (String, Boolean) -> Unit,
+    onAdditionalGuestAgeChange: (String, String) -> Unit,
     onRemoveAdditionalGuestName: (String) -> Unit,
     onDietaryNotesChange: (String) -> Unit,
     onNoteChange: (String) -> Unit,
@@ -176,13 +288,33 @@ component fun RsvpSection(
 
                 // Guest Details Inputs
                 Column(modifier = Modifier.fillMaxWidth(), spacing = 16) {
-                    Input(
-                        value = fullName,
-                        onValueChange = { v -> onFullNameChange(v) },
-                        label = Res.RSVP_FULL_NAME_LABEL,
-                        placeholder = Res.RSVP_FULL_NAME_PLACEHOLDER,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Column(modifier = Modifier.fillMaxWidth(), spacing = 10) {
+                        Input(
+                            value = fullName,
+                            onValueChange = { v -> onFullNameChange(v) },
+                            label = Res.RSVP_FULL_NAME_LABEL,
+                            placeholder = Res.RSVP_FULL_NAME_PLACEHOLDER,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            spacing = 12,
+                            verticalAlignment = "center",
+                            wrap = true
+                        ) {
+                            Under18Toggle(
+                                checked = isUnder18,
+                                onToggle = onUnder18Change
+                            )
+                            if (isUnder18) {
+                                AgeInputRow(
+                                    age = age,
+                                    onAgeChange = onAgeChange
+                                )
+                            }
+                        }
+                    }
 
                     Input(
                         value = email,
@@ -196,11 +328,7 @@ component fun RsvpSection(
 
                 // Additional Guests Section
                 Column(modifier = Modifier.fillMaxWidth(), spacing = 12) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = "spaceBetween",
-                        verticalAlignment = "center"
-                    ) {
+                    Column(modifier = Modifier.fillMaxWidth(), spacing = 4) {
                         Text(
                             text = Res.RSVP_ADDITIONAL_GUESTS_TITLE.toUpperCase(),
                             style = TextStyle.labelSmall,
@@ -210,17 +338,55 @@ component fun RsvpSection(
                                 .fontSize(11),
                             color = "#8b725d"
                         )
+                        Text(
+                            text = Res.RSVP_AGE_NOTE,
+                            style = TextStyle.bodySmall,
+                            modifier = Modifier.Default
+                                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                .fontSize(12)
+                                .lineHeight("1.5"),
+                            color = "#7a6759"
+                        )
                     }
 
                     for (guest in additionalGuestNames) {
-                        Row(modifier = Modifier.fillMaxWidth(), spacing = 12, verticalAlignment = "center") {
-                            Input(
-                                value = guest.name,
-                                onValueChange = { v -> onAdditionalGuestNameChange(guest.id, v) },
-                                placeholder = Res.RSVP_GUEST_NAME_PLACEHOLDER,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            RemoveGuestButton(onClick = { onRemoveAdditionalGuestName(guest.id) })
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding("12px 14px")
+                                .background("#fbf8f3")
+                                .border("1px solid #f0e4d6")
+                                .borderRadius(12)
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth(), spacing = 10) {
+                                Row(modifier = Modifier.fillMaxWidth(), spacing = 12, verticalAlignment = "center") {
+                                    Input(
+                                        value = guest.name,
+                                        onValueChange = { v -> onAdditionalGuestNameChange(guest.id, v) },
+                                        placeholder = Res.RSVP_GUEST_NAME_PLACEHOLDER,
+                                        modifier = Modifier.flex(1)
+                                    )
+                                    RemoveGuestButton(onClick = { onRemoveAdditionalGuestName(guest.id) })
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    spacing = 12,
+                                    verticalAlignment = "center",
+                                    wrap = true
+                                ) {
+                                    Under18Toggle(
+                                        checked = guest.isUnder18,
+                                        onToggle = { checked -> onAdditionalGuestUnder18Change(guest.id, checked) }
+                                    )
+                                    if (guest.isUnder18) {
+                                        AgeInputRow(
+                                            age = guest.age,
+                                            onAgeChange = { v -> onAdditionalGuestAgeChange(guest.id, v) }
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -242,8 +408,7 @@ component fun RsvpSection(
                     value = note,
                     onValueChange = { v -> onNoteChange(v) },
                     label = Res.RSVP_MESSAGE_LABEL,
-                    placeholder = Res.RSVP_MESSAGE_PLACEHOLDER,
-                    rows = 4,
+                    rows = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
 

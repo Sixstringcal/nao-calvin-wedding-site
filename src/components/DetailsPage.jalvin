@@ -195,11 +195,22 @@ component fun ScheduleSection() {
                 color = "#32251c"
             )
 
-            Row(verticalAlignment = "center", spacing = 12, modifier = Modifier.marginBottom(8)) {
+            Row(verticalAlignment = "center", spacing = 12, modifier = Modifier.marginBottom(4)) {
                 Box(modifier = Modifier.width(36).height("1px").background("#dccbb9")) {}
                 Text(text = "✦", style = TextStyle.bodySmall, color = "#b28a64", modifier = Modifier.Default.fontSize(10))
                 Box(modifier = Modifier.width(36).height("1px").background("#dccbb9")) {}
             }
+
+            Text(
+                text = Res.SCHEDULE_SUBJECT_TO_CHANGE,
+                style = TextStyle.bodySmall,
+                modifier = Modifier.Default
+                    .fontFamily("'Montserrat', -apple-system, sans-serif")
+                    .fontSize(12)
+                    .textAlign("center")
+                    .marginBottom(4),
+                color = "#8b725d"
+            )
 
             for (i in 0 until items.length) {
                 val item: ScheduleItem = items[i]
@@ -273,7 +284,7 @@ component fun GuestInfoSection() {
             ) {
                 Column(spacing = 10) {
                     Text(
-                        text = "TRAVEL & PARKING",
+                        text = Res.TRAVEL_LABEL.toUpperCase(),
                         style = TextStyle.labelSmall,
                         modifier = Modifier.Default
                             .fontFamily("'Montserrat', -apple-system, sans-serif")
@@ -282,7 +293,7 @@ component fun GuestInfoSection() {
                         color = "#9e7e62"
                     )
                     Text(
-                        text = "Arrival Information",
+                        text = Res.ARRIVAL_TITLE,
                         style = TextStyle.titleLarge,
                         modifier = Modifier.Default
                             .fontFamily("'Cormorant Garamond', Georgia, serif")
@@ -290,7 +301,7 @@ component fun GuestInfoSection() {
                         color = "#2f2219"
                     )
                     Text(
-                        text = "Guest parking is complimentary and available on-site at Hollins House. Rideshare services (Uber & Lyft) are also readily available throughout the Santa Cruz area.",
+                        text = Res.ARRIVAL_DESC,
                         style = TextStyle.bodySmall,
                         modifier = Modifier.Default
                             .fontFamily("'Montserrat', -apple-system, sans-serif")

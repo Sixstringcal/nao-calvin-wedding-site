@@ -72,7 +72,11 @@ fun normalizeBaseUrl(url: String): String {
 
 fun parseRsvpEntry(id: String, entry: Any): RsvpRecord {
     val rawName: Any = entry.fullName
-    val fullName: String = if (rawName != null && "${rawName}".trim().length > 0) "${rawName}".trim() else "Unnamed Guest"
+    var fullName: String = if (rawName != null && "${rawName}".trim().length > 0) "${rawName}".trim() else "Unnamed Guest"
+    val rawAge: Any = entry.age
+    if (entry.isUnder18 == true && rawAge != null && "${rawAge}".trim().length > 0 && !fullName.includes("(age ")) {
+        fullName = "${fullName} (age ${"${rawAge}".trim()})"
+    }
 
     val rawEmail: Any = entry.email
     val email: String = if (rawEmail != null) "${rawEmail}".trim() else ""

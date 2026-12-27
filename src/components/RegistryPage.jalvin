@@ -2,6 +2,7 @@ import @jalvin/ui.Box
 import @jalvin/ui.Column
 import @jalvin/ui.Row
 import @jalvin/ui.Text
+import @jalvin/ui.Image
 import @jalvin/ui.Button
 import @jalvin/ui.Modifier
 import @jalvin/ui.TextStyle
@@ -87,19 +88,35 @@ component fun RegistryCard(item: RegistryItem) {
                         .border(if (isHovered) "1px solid #8e6844" else "1px solid #c9b49e")
                         .background(if (isHovered) "#f4ede4" else "#faf5ed")
                         .borderRadius(24)
-                        .padding("10px 24px")
+                        .padding("9px 22px")
                         .hoverable(interactionSource)
                         .cursor("pointer")
                 ) {
-                    Text(
-                        text = "Visit Registry  ↗",
-                        style = TextStyle.labelLarge,
-                        modifier = Modifier.Default
-                            .fontFamily("'Montserrat', -apple-system, sans-serif")
-                            .letterSpacing("0.14em")
-                            .fontSize(11),
-                        color = if (isHovered) "#322319" else "#5a4537"
-                    )
+                    Row(
+                        verticalAlignment = "center",
+                        spacing = 10
+                    ) {
+                        if (item.iconSrc.length > 0) {
+                            Image(
+                                src = item.iconSrc,
+                                alt = "",
+                                contentScale = "fit",
+                                modifier = Modifier
+                                    .width(20)
+                                    .height(20)
+                                    .borderRadius(5)
+                            )
+                        }
+                        Text(
+                            text = item.buttonLabel,
+                            style = TextStyle.labelLarge,
+                            modifier = Modifier.Default
+                                .fontFamily("'Montserrat', -apple-system, sans-serif")
+                                .letterSpacing("0.14em")
+                                .fontSize(11),
+                            color = if (isHovered) "#322319" else "#5a4537"
+                        )
+                    }
                 }
             }
         }
@@ -120,23 +137,6 @@ component fun RegistrySection() {
             spacing = 20,
             horizontalAlignment = "center"
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding("10px 16px 20px 16px")
-            ) {
-                Text(
-                    text = Res.REGISTRY_INTRO,
-                    style = TextStyle.bodyLarge,
-                    modifier = Modifier.Default
-                        .fontFamily("'Cormorant Garamond', Georgia, serif")
-                        .fontSize(19)
-                        .lineHeight("1.7")
-                        .textAlign("center"),
-                    color = "#5e4e42"
-                )
-            }
-
             for (i in 0 until items.length) {
                 val item: RegistryItem = items[i]
                 RegistryCard(item = item)
