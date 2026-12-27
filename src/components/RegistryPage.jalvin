@@ -28,35 +28,22 @@ component fun RegistryCard(item: RegistryItem) {
             modifier = Modifier.fillMaxWidth(),
             spacing = 14
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = "spaceBetween",
-                verticalAlignment = "center",
-                wrap = true
+            Box(
+                modifier = Modifier
+                    .padding("4px 12px")
+                    .borderRadius(14)
+                    .width("fit-content")
+                    .className("sage-pill")
             ) {
-                Box(
-                    modifier = Modifier
-                        .padding("4px 12px")
-                        .borderRadius(14)
-                        .className("sage-pill")
-                ) {
-                    Text(
-                        text = item.category.toUpperCase(),
-                        style = TextStyle.labelSmall,
-                        modifier = Modifier.Default
-                            .fontFamily("'Montserrat', -apple-system, sans-serif")
-                            .letterSpacing("0.18em")
-                            .fontSize(10)
-                            .fontWeight(600),
-                        color = "#43543e"
-                    )
-                }
-
                 Text(
-                    text = "✦",
-                    style = TextStyle.bodySmall,
-                    color = "#c4a47c",
-                    modifier = Modifier.Default.fontSize(11)
+                    text = item.category.toUpperCase(),
+                    style = TextStyle.labelSmall,
+                    modifier = Modifier.Default
+                        .fontFamily("'Montserrat', -apple-system, sans-serif")
+                        .letterSpacing("0.18em")
+                        .fontSize(10)
+                        .fontWeight(600),
+                    color = "#43543e"
                 )
             }
 
